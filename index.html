@@ -68,8 +68,8 @@ h1{font-size:31px}
 <script>
 const SAY={g1:'안녕하세요. 성공하는 공부 습관을 위한 지필드 영재교육입니다.',g2:'자료는 승인을 받은 뒤에 열립니다. 필요한 과정을 골라 주세요.'}
 const COURSES=[
- ['c1','초등 선발','초등 심화 문제은행, 유형을 골라 학습지 만들기','hselementary/',
-  '초등 심화 문제은행에서 필요한 유형을 골라 학습지를 만듭니다. 실전 모의고사는 곧 연결합니다.'],
+ ['c1','초등 선발','실전 모의고사와 풀이 강의, 설명회·기출, 문제은행','elementary/',
+  '설명회와 기출로 시험을 살펴보고, 실전 모의고사와 풀이 강의, 유사문제로 준비합니다. 심화 문제은행도 함께 씁니다.'],
  ['c2','중등 선발','40문항 성취도 진단, 문항별 풀이 강의와 유사문제, 클리닉','hsmiddle/',
   '40문항 진단으로 지금 위치를 확인하고, 빈 곳은 풀이 강의와 유사문제, 클리닉으로 채웁니다.'],
  ['c3','고등 선발','고등과정 선발, 중1 입학, 중등 편입, 공통수학 입반과 누적 진단','highschool-selection/login.html',
@@ -80,7 +80,7 @@ const COURSES=[
   '승인받은 학생이 자기 학습 방향을 살펴봅니다.']
 ]
 const say=document.getElementById('say'),list=document.getElementById('list'),tourBtn=document.getElementById('tour')
-list.innerHTML=COURSES.map(([id,name,what,url])=>`<li id="${id}"><h3>${name}</h3><p>${what}</p><div class="acts">${url?`<a class="btn go" href="${url}">들어가기</a>`:`<span class="btn wait">${id==='c4'?'준비 중':'승인 연결 준비 중'}</span>`}<button class="plain" data-say="${id}" aria-label="${name} 설명 보기">설명</button></div></li>`).join('')
+list.innerHTML=COURSES.map(([id,name,what,url])=>`<li id="${id}"><h3>${name}</h3><p>${what}</p><div class="acts">${id==='c1'?'<a class="btn plain" href="hselementary/">심화 문제은행</a>':''}${url?`<a class="btn go" href="${url}">들어가기</a>`:`<span class="btn wait">${id==='c4'?'준비 중':'승인 연결 준비 중'}</span>`}<button class="plain" data-say="${id}" aria-label="${name} 설명 보기">설명</button></div></li>`).join('')
 let at=-1
 function show(i){
  at=i
