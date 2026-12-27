@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>레테온 생각하는 황소 대비 과정 · 지필드 영재교육</title>
+<style>
+@font-face{font-family:P;src:url(assets/pretendard-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#17211d;--dim:#56615c;--line:#d6dbd8;--deep:#153a2f;--accent:#1d6a50;--paper:#fbfbf9;--soft:#eef1ee}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.65 P,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;font-size:15px}
+header b{font-weight:800}header span{color:var(--dim)}
+.hero{background:var(--deep);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:1fr 360px;gap:32px;align-items:end;padding-top:48px}
+.hero .txt{align-self:center;padding-bottom:48px}
+h1{font-size:44px;line-height:1.22;font-weight:850;letter-spacing:-.04em}
+.say{margin-top:20px;min-height:84px;max-width:32em;font-size:18px;color:#dfe9e4}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+button,.btn{font:inherit;font-weight:750;border:1px solid transparent;border-radius:8px;padding:11px 18px;min-height:46px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.lit{background:#fff;color:var(--deep)}
+.ghost{background:none;color:#fff;border-color:#ffffff66}
+.face{width:100%;display:block}
+main .wrap{padding-top:44px;padding-bottom:56px}
+h2{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.lead{color:var(--dim);margin-top:4px}
+.courses{margin-top:20px;border-top:2px solid var(--ink)}
+.courses li{display:grid;grid-template-columns:170px 1fr auto;gap:20px;align-items:center;padding:22px 4px;border-bottom:1px solid var(--line)}
+.courses li.on{background:var(--soft)}
+h3{font-size:21px;font-weight:800}
+.courses p{color:var(--dim)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn,.acts button{font-size:15px;padding:9px 14px;min-height:44px}
+.go{background:var(--accent);color:#fff}
+.plain{background:#fff;border-color:var(--line);color:var(--ink)}
+.wait{background:var(--soft);color:var(--dim);cursor:default}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .wrap{padding-top:18px;padding-bottom:28px}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+@media(max-width:720px){
+.hero .wrap{grid-template-columns:1fr;gap:0;padding-top:28px}
+.hero .txt{padding-bottom:8px}
+h1{font-size:31px}
+.face{max-width:260px;margin:0 auto}
+.courses li{grid-template-columns:1fr;gap:8px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>LETE-ON</b><span>지필드 영재교육</span></div></header>
+<section class="hero"><div class="wrap">
+  <div class="txt">
+    <h1>레테온<br>생각하는 황소 대비 과정</h1>
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="row"><button class="lit" id="tour">과정 설명 듣기</button><a class="btn ghost" href="#courses">과정 고르기</a></div>
+  </div>
+  <img class="face" src="assets/hello.webp" width="512" height="512" alt="인사하는 원장 아바타">
+</div></section>
+<main><div class="wrap" id="courses">
+  <h2>과정</h2>
+  <p class="lead">첫 화면은 누구나 볼 수 있고, 자료는 승인받은 뒤에 열립니다.</p>
+  <ul class="courses" id="list"></ul>
+</div></main>
+<footer><div class="wrap">지필드 영재교육이 만든 대비 과정입니다. 생각하는 황소의 공식 사이트가 아닙니다. <a href="admin/">관리자</a></div></footer>
+<script>
+const SAY={g1:'안녕하세요. 성공하는 공부 습관을 위한 지필드 영재교육입니다.',g2:'자료는 승인을 받은 뒤에 열립니다. 필요한 과정을 골라 주세요.'}
+const COURSES=[
+ ['c1','초등 선발','초등 심화 문제은행, 유형을 골라 학습지 만들기','hselementary/',
+  '초등 심화 문제은행에서 필요한 유형을 골라 학습지를 만듭니다. 실전 모의고사는 곧 연결합니다.'],
+ ['c2','중등 선발','40문항 성취도 진단, 문항별 풀이 강의와 유사문제, 클리닉','hsmiddle/',
+  '40문항 진단으로 지금 위치를 확인하고, 빈 곳은 풀이 강의와 유사문제, 클리닉으로 채웁니다.'],
+ ['c3','고등 선발','고등과정 선발, 중1 입학, 중등 편입, 공통수학 입반과 누적 진단','highschool-selection/login.html',
+  '고등과정 선발, 중1 입학, 편입, 공통수학 입반을 과정별로 준비합니다.'],
+ ['c4','편입','4-2 편입 과정을 준비하고 있습니다','',
+  '4-2 편입 과정을 준비하고 있습니다. 완성되는 대로 열겠습니다.'],
+ ['c5','어드바이저','승인받은 학생을 위한 HS 어드바이저','',
+  '승인받은 학생이 자기 학습 방향을 살펴봅니다.']
+]
+const say=document.getElementById('say'),list=document.getElementById('list'),tourBtn=document.getElementById('tour')
+list.innerHTML=COURSES.map(([id,name,what,url])=>`<li id="${id}"><h3>${name}</h3><p>${what}</p><div class="acts">${url?`<a class="btn go" href="${url}">들어가기</a>`:`<span class="btn wait">${id==='c4'?'준비 중':'승인 연결 준비 중'}</span>`}<button class="plain" data-say="${id}" aria-label="${name} 설명 보기">설명</button></div></li>`).join('')
+let at=-1
+function show(i){
+ at=i
+ document.querySelectorAll('.courses li').forEach((li,n)=>li.classList.toggle('on',n===i))
+ say.textContent=i<0?SAY.g1:i<COURSES.length?COURSES[i][1]+': '+COURSES[i][4]:SAY.g2
+ tourBtn.textContent=i<0?'과정 설명 듣기':i<COURSES.length?'다음 과정':'처음부터'
+}
+tourBtn.onclick=()=>show(at>=COURSES.length?-1:at+1)
+list.onclick=e=>{const id=e.target.dataset.say;if(!id)return;show(COURSES.findIndex(c=>c[0]===id));document.querySelector('.hero').scrollIntoView({behavior:'smooth'})}
+show(-1)
+</script>
+</body>
+</html>

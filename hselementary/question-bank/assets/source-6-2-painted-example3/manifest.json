@@ -1,0 +1,50 @@
+{
+  "sourceItemId": "6-2-u3-e3-example-3",
+  "normalizedTypeIds": [
+    "6-2-u3-e3-example-3-1",
+    "6-2-u3-e3-example-3-2"
+  ],
+  "assets": [
+    {
+      "variant": 0,
+      "file": "v0-given.png",
+      "sha256": "040548e199c187852ec7d05e1bb0033afe97cc5637f76bb1d4df7cd0917d4f2f",
+      "width": 1280,
+      "height": 1120,
+      "byteLength": 19529
+    },
+    {
+      "variant": 1,
+      "file": "v1-given.png",
+      "sha256": "7314650ccc3449e74afb51422c69ced7b4193c3eaaeb51f709dcc3352d1157bb",
+      "width": 1280,
+      "height": 1120,
+      "byteLength": 19216
+    },
+    {
+      "variant": 2,
+      "file": "v2-given.png",
+      "sha256": "9070db70d75b24463e7637fca70edfd0850f3f3a1da71b8ddeabfddd74b48979",
+      "width": 1280,
+      "height": 1120,
+      "byteLength": 19134
+    }
+  ],
+  "paintAfterStacking": true,
+  "bottomFacesPainted": false,
+  "notchWallsPaintedRed": true,
+  "hiddenExteriorPaintedBlue": true,
+  "printEdgeRadiusPixels": 1,
+  "renderer": "source-6-2-stack-renderer.mjs",
+  "projection": "source-affine-from-independent-scanned-landmarks",
+  "runtimeHashes": {
+    "source-6-2-painted-color-classifier.js": "75c116fcc7c36d3f86b89a5c905ddba7ad979edc973a3a42a38872878ca1a95d",
+    "source-6-2-painted-example3-models.js": "3006e6584f506b58c83cb000de2bb62426b6838d6b27ed727aeac2ff15455c8f",
+    "source-6-2-painted-example3-review.mjs": "36819626ef579509be736ec7e1973c1dec9645c90942d2959c211524bf38f04e",
+    "source-6-2-stack-renderer.mjs": "7da8f732c90242daa7281975ac40cdb37c446f561484fbdbd1256059598aabef"
+  },
+  "standaloneGeometryVerified": true,
+  "learnerReleaseVerified": false,
+  "publisherAnswerVerified": false,
+  "neutralFaces20261123": "원문 그림은 칠하지 않은 선 그림이므로 빨간색 칠을 다른 입체 그림과 같은 무채색 계열 면 색으로 바꿨다. 선·모양은 그대로이며 면 색만 픽셀 단위로 다시 칠했다."
+}

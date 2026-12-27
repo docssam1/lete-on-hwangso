@@ -1,0 +1,120 @@
+.u3p87practice-question,.u3p87practice-solution{font-family:inherit;color:#191511;line-height:1.5}.u3p87practice-question>p,.u3p87practice-solution>p{margin:0 0 .4em}@media print{.u3p87practice-question,.u3p87practice-solution{font-family:'Noto Serif KR','Batang',serif;font-size:10.5pt}}
+.u3p87-nw{white-space:nowrap}
+.u3p87-figure{display:block;width:100%;max-width:220px;height:auto;margin:.2em auto}.u3p87-options{border:1px solid #777;padding:.3em .5em;text-align:center}
+.u3p88-figure{display:block;width:100%;max-width:165px;height:auto;margin:.1em auto}.u3p88-choices{border:1px solid #777;padding:.2em .4em;font-size:.82em;line-height:1.3}.u3p88-choices p{margin:.1em 0}
+.u3p89-figure{display:block;width:100%;max-width:190px;height:auto;margin:.1em auto}
+.u3p89-figure.u3p91-fan55{max-width:240px}
+
+@media print {
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-71-original"] svg.u3p89-figure {
+    width: 70mm !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 58mm !important;
+  }
+}
+
+.u3p95-fold82{max-width:340px}
+
+@media print {
+  /* Leave students enough room to construct the reflected shapes. */
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-89-original"] svg.u3p89-figure,
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-90-original"] svg.u3p89-figure,
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-94-original"] svg.u3p89-figure {
+    max-width: 100% !important;
+    max-height: 250px;
+  }
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-95-original"] svg.u3p89-figure,
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-97-original"] svg.u3p89-figure,
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-101-original"] svg.u3p89-figure {
+    max-width: 100% !important;
+    max-height: 210px;
+  }
+}
+
+/* Keep the angle label inside option ② and the length clear of its side. */
+[data-source-item-id="5-2-u3-practice-11-original"] svg text[x="279"][y="91"] { transform: translateY(14px); }
+[data-source-item-id="5-2-u3-practice-11-original"] svg text[x="232"][y="100"] { transform: translateX(-10px); }
+.u3p95-fold87{display:block;width:100%;max-width:360px;height:auto;margin:.2em auto}
+#solutionView .u3p95-fold87-answers{display:block;width:min(620px,100%);height:auto;max-height:none;margin:auto}
+
+@media print {
+  #problemView .u3p85-construction-copy, #solutionView .u3p85-construction-copy { width:60mm !important; max-width:100% !important; max-height:none !important; }
+  #problemView [data-source-item-id="5-2-u3-practice-3-original"] .u3p85-construction-copy, #solutionView .u3p85-construction-copy[aria-label="자와 컴퍼스로 옮길 삼각형"] { width:44mm !important; }
+}
+@media print {
+  /* Keep the page padding when this answer sheet flows onto a second page. */
+  .answer-page:has([data-source-answer="5-2-u3-practice-10-original"], [data-source-answer="5-2-u3-practice-13-original"], [data-source-answer="5-2-u3-practice-14-guarantee-similar"], [data-source-answer="5-2-u3-practice-55-original"], [data-source-answer="5-2-u3-practice-87-original"], [data-source-answer="5-2-u3-practice-86-original"], [data-source-answer="5-2-u3-practice-76-original"], [data-source-answer="5-2-u3-practice-104-original"], [data-source-answer="5-2-u3-practice-84-original"]) {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}
+
+.u3p95-fold86{display:block;width:100%;max-width:340px;height:auto;margin:.2em auto}
+#solutionView .u3p95-fold86-answer{display:block;width:min(275px,100%);height:auto;margin:auto}
+@media print { .u3p95-fold86{max-height:70mm} }
+
+.u3p94-fold76{display:block;width:100%;max-width:280px;height:auto;margin:.2em auto}
+#solutionView .u3p94-fold76-answer{display:block;width:min(220px,100%);height:auto;margin:auto}
+@media print { .u3p94-fold76{max-height:72mm} }
+@media print {
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-76-original"] svg.u3p94-fold76 { max-height: 255px; }
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-86-original"] svg.u3p95-fold86 { max-height: 250px; }
+}
+
+.u3p98-torn104{display:block;width:100%;max-width:430px;height:auto;margin:.3em auto}
+#solutionView .u3p98-torn104{display:block;width:min(430px,100%);height:auto;margin:auto}
+
+.u3p95-fold84{display:block;width:100%;max-width:300px;height:auto;margin:.2em auto}
+#solutionView .u3p95-fold84-answer{display:block;width:min(210px,100%);height:auto;margin:auto}
+@media print { #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-84-original"] svg.u3p95-fold84{max-height:295px} }
+
+@media print {
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-6-original"] svg.u3p89-figure {
+    width: 75mm !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 59mm !important;
+  }
+}
+
+@media print {
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-11-original"] svg.u3p89-figure {
+    width: 75mm !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 46mm !important;
+  }
+}
+
+[data-source-item-id="5-2-u3-practice-34-original"] svg.u3p89-figure text {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+@media print {
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-34-original"] svg.u3p89-figure {
+    width: 68mm !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 58mm !important;
+  }
+}
+
+@media print {
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-106-original"] svg.u3p89-figure,
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-107-original"] svg.u3p89-figure {
+    width: 80mm !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 60mm !important;
+  }
+}
+
+.u3p99-color113{max-width:420px}
+@media print {
+  #problemView .print-page--four-up [data-source-item-id="5-2-u3-practice-113-original"] svg.u3p99-color113 {
+    width: 85mm !important; max-width: 100% !important; height: auto !important; max-height: 50mm !important;
+  }
+}

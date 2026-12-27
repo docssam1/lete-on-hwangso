@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>통합 승인 관리 · 레테온 황소 대비</title>
+<style>
+@font-face{font-family:P;src:url(../assets/pretendard-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--ink:#17211d;--dim:#56615c;--line:#d6dbd8;--deep:#153a2f;--accent:#1d6a50;--paper:#fbfbf9;--soft:#eef1ee;--red:#a3261d}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.6 P,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+header{background:var(--deep);color:#fff}header div,main{max-width:960px;margin:0 auto;padding:16px 20px}
+header a{color:#fff}header div{display:flex;justify-content:space-between;gap:12px}
+h2{font-size:19px;margin:28px 0 10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+form,fieldset{margin:0;padding:0;border:0;min-width:0}
+label{display:block;margin:8px 0;font-weight:700}
+label.ck{display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0;min-height:32px}
+input:not([type=checkbox]){display:block;width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:44px}
+button{font:inherit;font-weight:750;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button.stop{color:var(--red);min-height:36px;padding:4px 10px;font-size:14px}
+.note{color:var(--dim);font-size:14px}.err{color:var(--red);font-weight:700}.ok{color:var(--accent);font-weight:700}
+.result{background:var(--soft);border-radius:10px;padding:14px 16px;margin-top:12px}
+.code{font:800 24px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em;user-select:all;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><b>통합 승인 관리</b><a href="../">첫 화면</a></div></header>
+<main>
+<p class="note">중등 선발과 고등 선발의 승인을 한 번에 냅니다. 초등 문제은행·편입·어드바이저는 아직 여기서 다루지 않습니다.</p>
+
+<h2>1. 관리자 입장</h2>
+<div class="two">
+  <form id="midLogin"><b>중등 관리자</b> <span id="midState" class="note">입장 전</span>
+    <label>관리자 이름<input id="midName" autocomplete="off" required></label>
+    <label>관리자 승인번호<input id="midCode" type="password" autocomplete="off" required></label>
+    <button>중등 입장</button></form>
+  <form id="highLogin"><b>고등 관리자</b> <span id="highState" class="note">입장 전</span>
+    <label>선생님 아이디 또는 이메일<input id="highId" autocomplete="username" autocapitalize="none" required></label>
+    <label>비밀번호<input id="highPw" type="password" autocomplete="current-password" required></label>
+    <button>고등 입장</button></form>
+</div>
+<p id="loginMsg" class="err" aria-live="polite"></p>
+
+<h2>2. 학생 승인</h2>
+<form id="grant">
+  <label>학생 이름<input id="name" maxlength="80" required></label>
+  <div class="two">
+    <fieldset id="midBox" disabled><b>중등 선발</b><div id="midExams"></div><p class="note">만료일이 없습니다. 아래 목록에서 직접 중지합니다.</p></fieldset>
+    <fieldset id="highBox" disabled><b>고등 선발</b><div id="highExams"><p class="note">고등 관리자로 입장하면 시험 목록이 나옵니다.</p></div>
+      <label>고등 만료일<input id="until" type="date"></label></fieldset>
+  </div>
+  <button class="main" id="save">승인하기</button>
+  <p id="grantMsg" class="err" aria-live="polite"></p>
+</form>
+<div id="result" class="result" hidden></div>
+
+<h2>3. 승인 목록</h2>
+<div class="scroll"><table><thead><tr><th>이름</th><th>중등</th><th>고등</th></tr></thead><tbody id="rows"><tr><td colspan="3" class="note">관리자로 입장하면 나옵니다.</td></tr></tbody></table></div>
+</main>
+<script>
+const SB='https://fgahqumaldheqettmvqg.supabase.co'
+const MID=SB+'/functions/v1/hsmiddle-records', HIGH=SB+'/functions/v1/highselect-exams', HIGH2=SB+'/functions/v1/highselect-pages-dpm22-r31116-a'
+// 공개용 키. 모든 작업은 서버가 관리자 세션을 확인합니다.
+const MID_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZnYWhxdW1hbGRoZXFldHRtdnFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2NjAzNDcsImV4cCI6MjA5NzIzNjM0N30.iUXLFteDc_xIp_Xj506BKTxnZRYMObmTYQ2Dgh9RAqs'
+const HIGH_KEY='sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I'
+const MID_EXAMS={diagnostic:'중등 성취도 진단','mock-1':'실전 모의고사 1회','mock-2':'실전 모의고사 2회','mock-3':'실전 모의고사 3회',final:'최종 모의고사'}
+const isSecondBank=id=>/^dp-11-[as]-transfer-(?:r04|final)$/.test(id)
+const $=id=>document.getElementById(id)
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const store=sessionStorage
+let midToken=store.getItem('hsm-session-token-v2')||'', staff=store.getItem('highselectExamStaff')||''
+let midList=null, highList=null, highExams=[]
+
+const ERR={credentials_invalid:'이름 또는 승인번호가 맞지 않습니다.',admin_required:'관리자 권한이 없는 계정입니다.',session_required:'입장 시간이 지났습니다. 다시 입장해 주세요.',session_invalid:'입장 시간이 지났습니다. 다시 입장해 주세요.',login_required:'입장 시간이 지났습니다. 다시 입장해 주세요.',grant_invalid:'고등 승인 내용을 확인해 주세요.',expiry_invalid:'만료일은 오늘부터 1년 안이어야 합니다.',code_required:'승인번호가 필요합니다.',admin_account_protected:'관리자 계정은 바꿀 수 없습니다.'}
+async function call(url,options){
+  let response,data
+  try{response=await fetch(url,{cache:'no-store',...options});data=await response.json()}catch{throw new Error('서버에 연결하지 못했습니다.')}
+  if(!response.ok)throw Object.assign(new Error(ERR[data.error]||data.error_description||data.msg||'처리하지 못했습니다 ('+(data.error||response.status)+')'),{status:response.status})
+  return data
+}
+const mid=(action,body={})=>call(MID,{method:'POST',headers:{apikey:MID_KEY,'Content-Type':'application/json',...(action==='login'?{}:{'x-hsm-session':midToken})},body:JSON.stringify({action,...body})})
+const high=(action,body,url=HIGH)=>call(url+'?action='+action,{method:body?'POST':'GET',headers:{apikey:HIGH_KEY,Authorization:'Bearer '+staff,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})
+
+async function loadMid(){
+  midList=(await mid('adminList')).accounts
+  $('midState').textContent='입장함';$('midState').className='ok';$('midBox').disabled=false
+  $('midExams').innerHTML=Object.entries(MID_EXAMS).map(([k,v])=>`<label class="ck"><input type="checkbox" value="${k}">${v}</label>`).join('')
+}
+async function loadHigh(){
+  const data=await high('admin-list');highList=data.students
+  const more=await high('status',null,HIGH2).then(d=>d.exams||[]).catch(()=>[])
+  highExams=[...data.exams,...more.filter(e=>isSecondBank(e.id)&&!data.exams.some(x=>x.id===e.id))]
+  $('highState').textContent='입장함';$('highState').className='ok';$('highBox').disabled=false
+  const on=new Set([...$('highExams').querySelectorAll(':checked')].map(i=>i.value))
+  $('highExams').innerHTML=highExams.map(e=>`<label class="ck"><input type="checkbox" value="${esc(e.id)}" ${on.has(e.id)?'checked':''}>${esc(e.title)}</label>`).join('')
+}
+function render(){
+  const by=new Map(), row=n=>by.get(n)||by.set(n,{mid:null,high:[]}).get(n)
+  for(const a of midList||[])if(a.active&&!a.is_admin)row(a.student_name).mid=a
+  for(const s of highList||[])if(s.active!==false)row(s.name).high.push(s)
+  const names=[...by.keys()].sort((a,b)=>a.localeCompare(b,'ko'))
+  $('rows').innerHTML=names.map(n=>{const r=by.get(n)
+    const m=r.mid?r.mid.permissions.map(k=>esc(MID_EXAMS[k]||k)).join(', ')+`<br><button class="stop" data-mid="${esc(n)}">중등 중지</button>`:(midList?'—':'?')
+    const h=r.high.length?r.high.map(s=>`${(s.exam_grants||[]).length}개 시험 · ${esc(String(s.expires_at).slice(0,10))}까지 <button class="stop" data-high="${esc(s.id)}" data-name="${esc(n)}">중지</button>`).join('<br>'):(highList?'—':'?')
+    return `<tr><td>${esc(n)}</td><td>${m}</td><td>${h}</td></tr>`}).join('')||'<tr><td colspan="3" class="note">승인한 학생이 없습니다.</td></tr>'
+}
+const busy=async(button,fn,msg)=>{button.disabled=true;$(msg).textContent='';try{await fn()}catch(e){$(msg).textContent=e.message}finally{button.disabled=false}}
+
+$('midLogin').onsubmit=e=>{e.preventDefault();busy(e.submitter,async()=>{
+  const r=await mid('login',{name:$('midName').value,code:$('midCode').value});$('midCode').value=''
+  if(!r.admin)throw new Error('관리자 계정이 아닙니다.')
+  midToken=r.token;store.setItem('hsm-session-token-v2',midToken);await loadMid();render()},'loginMsg')}
+$('highLogin').onsubmit=e=>{e.preventDefault();busy(e.submitter,async()=>{
+  const id=$('highId').value.trim()
+  const r=await call(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:HIGH_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:id.includes('@')?id:id.toLowerCase()+'@auth.gfield.invalid',password:$('highPw').value})}).catch(()=>{throw new Error('아이디 또는 비밀번호를 확인해 주세요.')})
+  $('highPw').value='';staff=r.access_token;store.setItem('highselectExamStaff',staff);await loadHigh();render()},'loginMsg')}
+
+const randomCode=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()
+function show(name,code,done,failed,retry){
+  const box=$('result');box.hidden=false
+  box.innerHTML=`<b>${esc(name)}</b> · ${done.join('과 ')||'저장된 곳 없음'}${done.length?' 승인':''}
+    ${code?`<div class="code">${esc(code)}</div><p class="note">이 번호는 다시 볼 수 없습니다. 지금 학생에게 전달하세요.</p><button type="button" id="copy">번호 복사</button>`:'<p class="note">승인번호는 기존 번호 그대로입니다.</p>'}
+    ${failed?`<p class="err">중등 저장 실패: ${esc(failed)}</p><button type="button" id="retry">중등만 다시 저장</button>`:''}`
+  if(code)$('copy').onclick=()=>navigator.clipboard.writeText(code).then(()=>{$('copy').textContent='복사했습니다'})
+  if(failed)$('retry').onclick=retry
+}
+async function saveMid(name,code,permissions,done){
+  try{await mid('adminUpsert',{name,code,permissions});done.push('중등');await loadMid().catch(()=>{});render();return ''}
+  catch(e){return e.message}
+}
+$('grant').onsubmit=e=>{e.preventDefault();busy($('save'),async()=>{
+  $('result').hidden=true
+  const name=$('name').value.normalize('NFKC').trim()
+  const picked=id=>[...$(id).querySelectorAll(':checked')].map(i=>i.value)
+  const m=picked('midExams'), h=highList?picked('highExams'):[]
+  if(!name)throw new Error('학생 이름을 적어 주세요.')
+  if(!m.length&&!h.length)throw new Error('승인할 시험을 골라 주세요.')
+  const old=m.length?midList.find(a=>a.student_name===name):null
+  if(old?.is_admin)throw new Error(ERR.admin_account_protected)
+  if(old&&h.length&&!confirm(`${name} 학생은 중등 승인번호가 이미 있습니다.\n중등·고등을 새 번호 하나로 바꿀까요? 예전 번호는 더 쓸 수 없습니다.`))return
+  let code='';const done=[]
+  if(h.length){
+    const url=h.some(isSecondBank)?HIGH2:HIGH
+    const r=await high('admin-grant',{name,exams:h,expiresAt:$('until').value+'T23:59:59+09:00'},url)
+    code=r.approvalCode;done.push('고등')
+  }else if(!old)code=randomCode()
+  let failed=''
+  if(m.length)failed=await saveMid(name,code,m,done)
+  const retry=async()=>{const again=await saveMid(name,code,m,done);show(name,code,done,again,retry)}
+  if(h.length)await loadHigh().catch(()=>{})
+  render()
+  // 아무 데도 저장되지 않았으면 번호를 보여 주지 않습니다.
+  if(!done.length)throw new Error(failed)
+  show(name,code,done,failed,retry)
+  $('name').value='';for(const c of $('grant').querySelectorAll(':checked'))c.checked=false
+},'grantMsg')}
+
+$('rows').onclick=async e=>{const b=e.target.closest('button.stop');if(!b)return
+  const name=b.dataset.mid||b.dataset.name, which=b.dataset.mid?'중등':'고등'
+  if(!confirm(`${name} 학생의 ${which} 접속을 중지할까요?`))return
+  busy(b,async()=>{if(b.dataset.mid){await mid('adminDeactivate',{name});await loadMid()}else{await high('admin-disable',{id:b.dataset.high});await loadHigh()}render()},'grantMsg')}
+
+$('until').value=new Date(Date.now()+30*86400000).toISOString().slice(0,10)
+if(midToken)loadMid().then(render).catch(()=>{midToken='';store.removeItem('hsm-session-token-v2')})
+if(staff)loadHigh().then(render).catch(()=>{staff='';store.removeItem('highselectExamStaff')})
+</script>
+</body>
+</html>
