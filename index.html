@@ -82,6 +82,9 @@ footer .wrap{padding-top:16px;padding-bottom:24px}footer a{color:inherit}
 .bars b{font-weight:700}.bars small{margin-left:8px;font-size:17px;color:var(--mist)}
 .steps li{display:flex;gap:14px;align-items:center;margin:10px 0;padding:10px 16px;border:2px solid #f4f4ea99;border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
 .steps em{flex:none;font-style:normal;color:#ffe27a;font-size:30px}
+.two-up{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two-up>div{border:2px solid #f4f4ea99;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:12px 16px}
+.two-up b{display:block;font-size:30px;color:#ffe27a}.two-up span{display:block;font-size:19px}
+@media(max-width:760px){.two-up{gap:8px}.two-up>div{padding:8px 10px}.two-up b{font-size:21px}.two-up span{font-size:15px}}
 .steps.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.steps.two li{margin:0}
 .split{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:start}
 .split figure{margin:0}.split img{display:block;width:100%;height:auto;border:4px solid #f4f4ea;border-radius:4px;rotate:-2deg}
@@ -153,13 +156,13 @@ nav .wrap{padding:0 8px}
 </main>
 <footer><div class="wrap">자료는 승인받은 학생에게 열립니다. 지필드 영재교육이 만든 대비 과정이며, 생각하는 황소의 공식 사이트가 아닙니다. <a href="admin/">관리자</a></div></footer>
 <video id="clip" playsinline muted preload="auto" hidden></video>
-<script src="board.js?v=3"></script>
+<script src="board.js?v=4"></script>
 <script>
 const COURSES=[
  {name:'초등 선발',clip:'m1',key:'elem',lines:['설명회 영상과 기출문제로 시험 살펴보기','시그니처·최종 모의고사와 문항별 풀이 강의','채점 진단, 유사문제, 심화 문제은행'],go:['elementary/','들어가기'],more:['hselementary/','심화 문제은행']},
  {name:'중등 선발',clip:'m2',key:'mid',lines:['40문항 성취도 진단으로 지금 위치 확인','실전 모의고사 3회와 최종 모의고사','풀이 영상, 유사문제, 클리닉'],go:['middle/','들어가기']},
  {name:'고등 선발',clip:'m3',key:'high',lines:['중등 누적 범위 실전 모의고사 1~4회와 최종','시험지·정답해설·학습분석지 인쇄','문항별 채점과 약한 단원 진단'],go:['high/','들어가기']},
- {name:'편입',clip:'m4',key:'t42',lines:['4-2 편입 모의고사, 일품 선발·실력 이상','문항별 풀이와 음성 판서','틀린 문제의 유사문제와 인쇄'],go:['transfer/','들어가기']},
+ {name:'편입',clip:'m4',key:'t42',lines:['상품 1 · 일품 선발 모의고사 1~4회와 최종','상품 2 · 실력 이상 모의고사 1~4회와 최종','두 상품은 따로 승인 · 음성 판서와 유사문제 인쇄'],go:['transfer/','들어가기']},
  {name:'어드바이저',clip:'m5',lines:['승인받은 학생이 자기 학습 방향을 살펴봅니다'],note:'지금 준비하고 있습니다.'}
 ]
 const $=id=>document.getElementById(id),clip=$('clip'),face=$('face'),still=$('still'),snd=$('snd'),tabs=$('tabs')

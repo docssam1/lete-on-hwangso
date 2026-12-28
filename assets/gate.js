@@ -1,12 +1,13 @@
 /* 새 사이트 전용 승인 확인. 원래 아카이브의 승인과는 별개다.
-   <script src="../assets/gate.js" data-course="t42"></script>
+   <script src="../assets/gate.js" data-course="t42i t42s"></script>   여러 과정을 적으면 하나라도 승인된 학생이 들어온다.
    정적 사이트라 파일 자체를 숨기지는 못하는 화면 잠금이다. */
 (function (root) {
   'use strict'
   const SB = 'https://fgahqumaldheqettmvqg.supabase.co'
   const KEY = 'sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I'   // 공개용 키. 승인 판단은 서버가 한다.
   const STORE = 'lo-session'
-  const course = document.currentScript.dataset.course
+  const courses = document.currentScript.dataset.course.split(' ')
+  let mine = []
   const HOME = new URL('../', document.currentScript.src).href
   const waiting = []
   let name = '', open = false
@@ -83,7 +84,8 @@
           return
         }
         write(r.token)
-        if (r.courses.indexOf(course) >= 0) allow(r.name)
+        mine = courses.filter(c => r.courses.indexOf(c) >= 0)
+        if (mine.length) allow(r.name)
         else locked(r.name)
       } catch (x) {
         err.textContent = '서버에 연결하지 못했습니다. 잠시 뒤에 다시 해 주세요.'
@@ -105,9 +107,11 @@
     if (!token) return form()
     card(SPIN + '<h1>승인 확인 중</h1>')
     try {
-      const r = await rpc('lo_check', { p_token: token, p_course: course })
-      if (r.ok) return allow(r.name)
-      if (r.error === 'course') return locked(r.name)
+      const all = await Promise.all(courses.map(c => rpc('lo_check', { p_token: token, p_course: c })))
+      mine = courses.filter((c, i) => all[i].ok)
+      if (mine.length) return allow(all.find(r => r.ok).name)
+      const r = all.find(r => r.error === 'course')
+      if (r) return locked(r.name)
       write('')
       form('다시 들어와 주세요.')
     } catch (x) {
@@ -115,7 +119,7 @@
     }
   }
 
-  root.LO_GATE = { studentName: () => name, ready: fn => { open ? fn() : waiting.push(fn) } }
+  root.LO_GATE = { studentName: () => name, has: c => mine.indexOf(c) >= 0, ready: fn => { open ? fn() : waiting.push(fn) } }
   // 자료가 큰 페이지도 입장 화면은 바로 띄운다(문서를 다 읽기를 기다리지 않는다).
   check()
 })(window)

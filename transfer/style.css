@@ -210,3 +210,4 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
  .wm{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-around;justify-items:center;overflow:hidden;pointer-events:none}
  .wm span{transform:rotate(-30deg);white-space:nowrap;font-size:13pt;font-weight:700;color:#000;opacity:.07}
 }
+.tabs button.locked{border-style:dashed;opacity:.65}

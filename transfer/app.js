@@ -16,6 +16,8 @@ const units=[...new Set(courses[0].map(q=>q.unit))]
 let key,student
 let saved={},previousExams={}
 let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=2,finish=false
+// 두 상품(일품 선발, 실력 이상)은 따로 승인받는다. 순서는 names 와 같다.
+const allowed=c=>window.LO_GATE.has(['t42i','t42s'][c])
 const exams=courses.map((first,c)=>[first,...extraRounds[c]].map((set,r)=>set.concat(additions[c][r])))
 const list=()=>exams[course][round]
 const points=2.5
@@ -94,7 +96,7 @@ function rangeGuide(){
 function courseDetails(){
  const previous=previousExams[record()]?.at(-1)
  const oldResult=previous?'<p>이전 20문항 기록 · '+(20-previous.length)+'개 정답'+(previous.length?' · 오답 '+previous.map(i=>i+1+'번').join(', '):'')+'</p>':''
- return '<div class="tabs">'+names.map((n,i)=>button('course',n,i===course?'active':'',i)).join('')+'</div>'+
+ return '<div class="tabs">'+names.map((n,i)=>button('course',allowed(i)?n:n+' · 승인 필요',i===course?'active':allowed(i)?'':'locked',i)).join('')+'</div>'+
  '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':'',i)).join('')+'</nav>'+
  '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+' 모의고사</h2></div><strong>'+(last()?score(last())+'점':'100점 만점')+'</strong></div>'+
  '<p>'+scope()+' · 110분 · '+list().length+'문항 · 문항당 '+points+'점'+(last()?' · '+(list().length-last().length)+'개 정답':'')+'</p>'+oldResult+
@@ -348,6 +350,7 @@ document.addEventListener('click',e=>{
  }
  if(act==='close')return b.closest('dialog').close()
  if(act==='playBoard')return playBoard()
+ if(act==='course'&&!allowed(id))return notice(names[id]+' 상품은 따로 승인이 필요합니다. 독쌤에게 요청하세요.')
  if(act==='course'||act==='round'){
   if(act==='course')course=id
   else if(round!==id){
@@ -407,6 +410,7 @@ window.LO_GATE.ready(()=>{
  student=window.LO_GATE.studentName()
  key='lo-t42-v1:'+student
  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ if(!allowed(course))course=allowed(0)?0:1
  draw()
  play()
 })
