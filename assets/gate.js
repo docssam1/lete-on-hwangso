@@ -40,7 +40,7 @@
       g = document.createElement('section')
       g.id = 'loGate'
       g.setAttribute('aria-live', 'polite')
-      document.body.appendChild(g)
+      ;(document.body || document.documentElement).appendChild(g)
     }
     g.hidden = false
     return g
@@ -108,6 +108,6 @@
   }
 
   root.LO_GATE = { studentName: () => name, ready: fn => { open ? fn() : waiting.push(fn) } }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check, { once: true })
-  else check()
+  // 자료가 큰 페이지도 입장 화면은 바로 띄운다(문서를 다 읽기를 기다리지 않는다).
+  check()
 })(window)
