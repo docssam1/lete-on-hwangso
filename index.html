@@ -2,95 +2,262 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153a2f">
 <title>레테온 생각하는 황소 대비 과정 · 지필드 영재교육</title>
+<meta name="description" content="초등 선발, 중등 선발, 고등 선발, 편입까지. 지필드 영재교육이 만든 생각하는 황소 대비 과정">
 <style>
+@font-face{font-family:C;src:url(assets/gaegu-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:P;src:url(assets/pretendard-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
-:root{--ink:#17211d;--dim:#56615c;--line:#d6dbd8;--deep:#153a2f;--accent:#1d6a50;--paper:#fbfbf9;--soft:#eef1ee}
-body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.65 P,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere}
-h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line)}
-header .wrap{display:flex;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;font-size:15px}
-header b{font-weight:800}header span{color:var(--dim)}
-.hero{background:var(--deep);color:#fff}
-.hero .wrap{display:grid;grid-template-columns:1fr 440px;gap:32px;align-items:end;padding-top:48px}
-.hero .txt{align-self:center;padding-bottom:48px}
-h1{font-size:44px;line-height:1.22;font-weight:850;letter-spacing:-.04em}
-.say{margin-top:20px;min-height:84px;max-width:32em;font-size:18px;color:#dfe9e4}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-button,.btn{font:inherit;font-weight:750;border:1px solid transparent;border-radius:8px;padding:11px 18px;min-height:46px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.lit{background:#fff;color:var(--deep)}
-.ghost{background:none;color:#fff;border-color:#ffffff66}
-.face{width:100%;height:auto;display:block}
-main .wrap{padding-top:44px;padding-bottom:56px}
-h2{font-size:24px;font-weight:800;letter-spacing:-.03em}
-.lead{color:var(--dim);margin-top:4px}
-.courses{margin-top:20px;border-top:2px solid var(--ink)}
-.courses li{display:grid;grid-template-columns:170px 1fr auto;gap:20px;align-items:center;padding:22px 4px;border-bottom:1px solid var(--line)}
-.courses li.on{background:var(--soft)}
-h3{font-size:21px;font-weight:800}
-.courses p{color:var(--dim)}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.acts .btn,.acts button{font-size:15px;padding:9px 14px;min-height:44px}
-.go{background:var(--accent);color:#fff}
-.plain{background:#fff;border-color:var(--line);color:var(--ink)}
-.wait{background:var(--soft);color:var(--dim);cursor:default}
-footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
-footer .wrap{padding-top:18px;padding-bottom:28px}
+:root{--ink:#17211d;--dim:#56615c;--line:#d6dbd8;--deep:#153a2f;--accent:#1d6a50;--paper:#fbfbf9;--mist:#cfdcd5}
+body{margin:0;background:var(--deep);color:#fff;font:500 16px/1.6 P,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--paper);color:var(--ink)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+header b{font-weight:850;font-size:17px}header img{height:30px;width:auto}
+.stage{display:flex;flex-direction:column;min-height:calc(100vh - 60px);min-height:calc(100svh - 60px)}
+.mid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:32px;align-items:stretch;padding-top:28px}
+.talk{align-self:center;padding-bottom:28px}
+h1{font-size:44px;line-height:1.24;font-weight:850;letter-spacing:-.04em}
+.say{margin-top:18px;max-width:28em;font-size:19px;color:var(--mist)}
+.info[hidden],.hello[hidden]{display:none}
+.info h2{font-size:38px;font-weight:850;letter-spacing:-.04em;line-height:1.25}
+.info ul{margin-top:18px;border-top:1px solid #ffffff33}
+.info li{padding:10px 0;border-bottom:1px solid #ffffff33}
+.note{margin-top:12px;font-size:14px;color:var(--mist)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:8px;border:1px solid #ffffff66;color:#fff;font-weight:750;text-decoration:none}
+.btn.main{background:#fff;border-color:#fff;color:var(--deep)}
+.btn.off{opacity:.6}
+.who{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+.who canvas,.who img{width:min(100%,480px,66svh);aspect-ratio:1;height:auto;display:block}
+.who img{position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+.snd{position:absolute;right:0;bottom:12px;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:0;background:#fff;color:var(--ink);font:700 14px P,sans-serif;cursor:pointer}
+nav{position:sticky;bottom:0;background:var(--paper);color:var(--ink);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tabs button{min-height:64px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:800 18px/1.3 P,sans-serif;letter-spacing:-.03em;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+footer{background:var(--paper);color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{padding-top:16px;padding-bottom:24px}footer a{color:inherit}
 :focus-visible{outline:3px solid #e0a100;outline-offset:2px}
-@media(max-width:720px){
-.hero .wrap{grid-template-columns:1fr;gap:0;padding-top:28px}
-.hero .txt{padding-bottom:8px}
-h1{font-size:31px}
-.face{max-width:340px;margin:0 auto}
-.courses li{grid-template-columns:1fr;gap:8px}
+.board[hidden]{display:none}
+.stage.lesson .talk{display:none}
+.stage.lesson .mid{position:relative;display:block;padding-top:14px}
+.stage.lesson .board{display:flex;flex-direction:column;gap:14px;min-height:calc(100svh - 176px);padding:0 360px 16px 0}
+.stage.lesson .who{position:absolute;right:20px;bottom:0;width:340px}
+.stage.lesson .who canvas,.stage.lesson .who img{width:340px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bar .dots{display:flex;gap:8px}
+.bar strong{font-size:18px;font-weight:850;margin-right:4px}
+.dot{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff55;background:none;color:#fff;font:700 14px P,sans-serif;cursor:pointer}
+.dot[aria-current=step]{background:#ffe27a;border-color:#ffe27a;color:var(--deep)}
+.bar a,.bar .skip{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;font:750 14px P,sans-serif;cursor:pointer;text-decoration:none}
+.bar .skip{background:none;border:1px solid #ffffff55;color:#fff}
+.bar a{margin-left:0;background:#fff;color:var(--deep)}
+.sheet{flex:1;font-family:C,"Apple SD Gothic Neo",cursive;color:#f4f4ea;font-size:24px;line-height:1.4;letter-spacing:0}
+.cap{font-size:15px;color:var(--mist);border-top:1px solid #ffffff33;padding-top:10px;max-width:36em}
+.c{opacity:0;animation:chalk .55s ease-out var(--d,0s) forwards}
+@keyframes chalk{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.sheet h3{font-size:38px;margin:0 0 14px;color:#ffe27a;font-weight:700;width:max-content;max-width:100%}
+.sheet h3 svg{display:block;width:100%;height:10px}
+.sheet h3 path{fill:none;stroke:#ffe27a;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s ease-out .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.sheet ol,.sheet ul{list-style:none;margin:0;padding:0}
+.sheet .note{margin-top:14px;font-size:20px;color:#a9d8ff}
+.sheet .tag{font-size:19px;color:#ffb3ab}
+.sheet .big{font-size:28px;margin-bottom:12px}.sheet .big b{font-size:46px;color:#ffb3ab;font-weight:700;margin:0 6px}.sheet .big small{font-size:18px;color:var(--mist)}
+.dates li{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:baseline;padding:8px 0;border-bottom:2px dashed #ffffff30}
+.dates b{font-size:30px;color:#ffb3ab;font-weight:700}
+.dates small{display:inline-block;margin-left:10px;font-size:18px;color:var(--mist)}
+.bars span{white-space:nowrap}
+.bars li{display:grid;grid-template-columns:132px 1fr 116px;gap:12px;align-items:center;padding:6px 0}
+.bars i{position:relative;height:22px;font-style:normal}
+.bars em,.bars u{position:absolute;left:0;top:0;height:100%;width:calc(var(--w)*100%);border:2px solid;border-radius:255px 12px 225px 12px/12px 225px 12px 255px;text-decoration:none}
+.bars em{border-style:dashed;border-color:#ffffff66}
+.bars u{border-color:#f4f4ea;background:repeating-linear-gradient(115deg,#f4f4ea55 0 3px,transparent 3px 8px);transform-origin:left;transform:scaleX(0);animation:grow .8s ease-out var(--d,0s) forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+.bars .c{animation-name:fade}@keyframes fade{to{opacity:1}}
+.bars b{font-weight:700}.bars small{margin-left:8px;font-size:17px;color:var(--mist)}
+.steps li{display:flex;gap:14px;align-items:center;margin:10px 0;padding:10px 16px;border:2px solid #f4f4ea99;border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+.steps em{flex:none;font-style:normal;color:#ffe27a;font-size:30px}
+.steps.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.steps.two li{margin:0}
+.split{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:start}
+.split figure{margin:0}.split img{display:block;width:100%;height:auto;border:4px solid #f4f4ea;border-radius:4px;rotate:-2deg}
+.split figcaption{margin-top:10px;font-size:17px;color:var(--mist);text-align:center}
+.split .bars li{grid-template-columns:132px 1fr 44px;padding:2px 0}
+@media(prefers-reduced-motion:reduce){.c,.bars u,.sheet h3 path{animation:none;opacity:1;transform:none;stroke-dashoffset:0;clip-path:none}}
+@media(max-width:760px) and (max-height:700px){
+body .stage.lesson .sheet .steps li{font-size:15px;gap:8px;padding:2px 8px!important;line-height:1.3}
+body .stage.lesson .sheet .steps em{font-size:17px}
+body .stage.lesson .sheet .split{grid-template-columns:62px 1fr!important;gap:8px}
+body .stage.lesson .sheet .split figcaption{font-size:11px}
+body .stage.lesson .sheet .split .bars li{grid-template-columns:78px 1fr 30px}
+body .stage.lesson .board{padding-bottom:118px;min-height:calc(100svh - 156px)}
+body .stage.lesson .who,body .stage.lesson .who canvas,body .stage.lesson .who img{width:118px}
+body .stage.lesson .who .snd{right:0;bottom:0;padding:4px 8px;font-size:12px;min-height:32px}
+body .stage.lesson .cap{font-size:12px;line-height:1.45;max-width:calc(100% - 132px);bottom:6px}
+.sheet{font-size:17px!important}.sheet h3{font-size:23px!important;margin-bottom:4px!important}.sheet .note,.sheet .tag{font-size:15px!important;margin-top:4px!important}.sheet .big{font-size:18px!important;margin-bottom:4px}.sheet .big b{font-size:28px!important}
+.split{grid-template-columns:76px 1fr!important}.bars li{padding:1px 0!important}.bars i{height:16px!important}.steps li{margin:4px 0!important;padding:3px 10px!important}.steps.two li{margin:0!important}.dates li{padding:2px 0!important}.dates b{font-size:19px!important}
+}
+@media(max-width:760px){
+.stage.lesson .board{padding:0 0 176px;min-height:calc(100svh - 156px)}
+.stage.lesson .who{right:0;width:180px}
+.stage.lesson .who canvas,.stage.lesson .who img{width:180px}
+.stage.lesson .snd{left:auto;right:8px;bottom:8px}
+.cap{font-size:13px;max-width:calc(100% - 186px);position:absolute;left:20px;bottom:10px;border:0;padding:0}
+.bar{gap:6px}.bar strong{flex:1;margin:0}.bar .dots{order:3;width:100%;gap:6px}.dot{width:40px;height:40px}
+.sheet{font-size:19px}.sheet h3{font-size:28px;margin-bottom:8px}
+.sheet .note{font-size:17px;margin-top:8px}.sheet .big{font-size:21px}.sheet .big b{font-size:34px}
+.dates li{grid-template-columns:92px 1fr;gap:8px;padding:5px 0}.dates b{font-size:22px}.dates small{font-size:15px;margin-left:6px}
+.bars li{grid-template-columns:96px 1fr 70px;gap:6px;padding:3px 0}.bars span{font-size:17px}.bars small{display:block;margin:0;font-size:14px;line-height:1}
+.steps li{margin:6px 0;padding:6px 12px}.steps em{font-size:23px}
+.split{grid-template-columns:96px 1fr;gap:10px}.split figcaption{font-size:13px}.split .bars li{grid-template-columns:78px 1fr 30px;gap:4px}.split .bars span{font-size:15px}
+}
+@media(max-width:760px){
+.mid{display:flex;flex-direction:column;gap:0;padding-top:16px}
+.who{order:-1}
+.who canvas,.who img{width:min(100%,36svh,340px)}
+.talk{align-self:stretch;padding:16px 0 20px}
+h1{font-size:28px;text-align:center}
+.say{margin-top:10px;font-size:16px;text-align:center;margin-left:auto;margin-right:auto}
+.info h2{font-size:26px}
+.info ul{margin-top:10px}.info li{padding:7px 0;font-size:15px}
+.acts .btn{flex:1 1 140px}
+nav .wrap{padding:0 8px}
+.tabs{gap:5px}
+.tabs button{min-height:56px;font-size:14px;padding:6px 2px}
 }
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>LETE-ON</b><span>지필드 영재교육</span></div></header>
-<section class="hero"><div class="wrap">
-  <div class="txt">
-    <h1>레테온<br>생각하는 황소 대비 과정</h1>
-    <p class="say" id="say" aria-live="polite"></p>
-    <div class="row"><button class="lit" id="tour">과정 설명 듣기</button><a class="btn ghost" href="#courses">과정 고르기</a></div>
+<header><div class="wrap"><b>LETE-ON</b><img src="elementary/assets/gfield.png" width="357" height="122" alt="지필드 영재교육"></div></header>
+<main class="stage">
+  <div class="wrap mid">
+    <div class="talk" aria-live="polite">
+      <div class="hello" id="hello">
+        <h1>레테온<br>생각하는 황소 대비 과정</h1>
+        <p class="say">안녕하세요. 성공하는 공부 습관을 위한 지필드 영재교육입니다. 궁금한 과정을 눌러 보세요.</p>
+      </div>
+      <div class="info" id="info" hidden></div>
+    </div>
+    <div class="board" id="board" hidden></div>
+    <div class="who">
+      <canvas id="face" width="512" height="512" aria-hidden="true"></canvas>
+      <img id="still" src="assets/hello.webp?v=2" width="512" height="512" alt="인사하는 원장 아바타">
+      <button type="button" class="snd" id="snd" hidden>소리 켜기</button>
+    </div>
   </div>
-  <img class="face" src="assets/hello.webp?v=2" width="512" height="512" alt="인사하는 원장 아바타">
-</div></section>
-<main><div class="wrap" id="courses">
-  <h2>과정</h2>
-  <p class="lead">첫 화면은 누구나 볼 수 있고, 자료는 승인받은 뒤에 열립니다.</p>
-  <ul class="courses" id="list"></ul>
-</div></main>
-<footer><div class="wrap">지필드 영재교육이 만든 대비 과정입니다. 생각하는 황소의 공식 사이트가 아닙니다. <a href="admin/">관리자</a></div></footer>
+  <nav aria-label="과정 고르기"><div class="wrap tabs" id="tabs"></div></nav>
+</main>
+<footer><div class="wrap">자료는 승인받은 학생에게 열립니다. 지필드 영재교육이 만든 대비 과정이며, 생각하는 황소의 공식 사이트가 아닙니다. <a href="admin/">관리자</a></div></footer>
+<video id="clip" playsinline muted preload="auto" hidden></video>
+<script src="board.js?v=3"></script>
 <script>
-const SAY={g1:'안녕하세요. 성공하는 공부 습관을 위한 지필드 영재교육입니다.',g2:'자료는 승인을 받은 뒤에 열립니다. 필요한 과정을 골라 주세요.'}
 const COURSES=[
- ['c1','초등 선발','실전 모의고사와 풀이 강의, 설명회·기출, 문제은행. 승인받은 학생에게 열립니다','elementary/',
-  '설명회와 기출로 시험을 살펴보고, 실전 모의고사와 풀이 강의, 유사문제로 준비합니다. 심화 문제은행도 함께 씁니다.'],
- ['c2','중등 선발','40문항 성취도 진단, 문항별 풀이 강의와 유사문제, 클리닉','hsmiddle/',
-  '40문항 진단으로 지금 위치를 확인하고, 빈 곳은 풀이 강의와 유사문제, 클리닉으로 채웁니다.'],
- ['c3','고등 선발','고등과정 선발, 중1 입학, 중등 편입, 공통수학 입반과 누적 진단','highschool-selection/login.html',
-  '고등과정 선발, 중1 입학, 편입, 공통수학 입반을 과정별로 준비합니다.'],
- ['c4','편입','4-2 편입 모의고사, 풀이와 유사문제, 인쇄. 승인받은 학생에게 열립니다','transfer/',
-  '4-2 편입은 일품 선발과 실력 이상 모의고사를 풀고, 틀린 문제는 풀이와 유사문제로 다시 익힙니다.'],
- ['c5','어드바이저','승인받은 학생을 위한 HS 어드바이저','',
-  '승인받은 학생이 자기 학습 방향을 살펴봅니다.']
+ {name:'초등 선발',clip:'m1',key:'elem',lines:['설명회 영상과 기출문제로 시험 살펴보기','시그니처·최종 모의고사와 문항별 풀이 강의','채점 진단, 유사문제, 심화 문제은행'],go:['elementary/','들어가기'],more:['hselementary/','심화 문제은행']},
+ {name:'중등 선발',clip:'m2',key:'mid',lines:['40문항 성취도 진단으로 지금 위치 확인','실전 모의고사 3회와 최종 모의고사','풀이 영상, 유사문제, 클리닉'],go:['middle/','들어가기']},
+ {name:'고등 선발',clip:'m3',key:'high',lines:['중등 누적 범위 실전 모의고사 1~4회와 최종','시험지·정답해설·학습분석지 인쇄','문항별 채점과 약한 단원 진단'],go:['high/','들어가기']},
+ {name:'편입',clip:'m4',key:'t42',lines:['4-2 편입 모의고사, 일품 선발·실력 이상','문항별 풀이와 음성 판서','틀린 문제의 유사문제와 인쇄'],go:['transfer/','들어가기']},
+ {name:'어드바이저',clip:'m5',lines:['승인받은 학생이 자기 학습 방향을 살펴봅니다'],note:'지금 준비하고 있습니다.'}
 ]
-const say=document.getElementById('say'),list=document.getElementById('list'),tourBtn=document.getElementById('tour')
-list.innerHTML=COURSES.map(([id,name,what,url])=>`<li id="${id}"><h3>${name}</h3><p>${what}</p><div class="acts">${id==='c1'?'<a class="btn plain" href="hselementary/">심화 문제은행</a>':''}${url?`<a class="btn go" href="${url}">들어가기</a>`:`<span class="btn wait">승인 연결 준비 중</span>`}<button class="plain" data-say="${id}" aria-label="${name} 설명 보기">설명</button></div></li>`).join('')
-let at=-1
-function show(i){
- at=i
- document.querySelectorAll('.courses li').forEach((li,n)=>li.classList.toggle('on',n===i))
- say.textContent=i<0?SAY.g1:i<COURSES.length?COURSES[i][1]+': '+COURSES[i][4]:SAY.g2
- tourBtn.textContent=i<0?'과정 설명 듣기':i<COURSES.length?'다음 과정':'처음부터'
+const $=id=>document.getElementById(id),clip=$('clip'),face=$('face'),still=$('still'),snd=$('snd'),tabs=$('tabs')
+const out=face.getContext('2d'),buf=document.createElement('canvas');buf.width=512;buf.height=1024
+const pen=buf.getContext('2d',{willReadFrequently:true})
+let quiet=false;try{quiet=localStorage.getItem('lo-quiet')==='1'}catch(e){}
+let at=-1,blocked=false,looping=false,dead=false,step=-1,timer=0
+
+tabs.innerHTML=COURSES.map((c,i)=>`<button type="button" aria-pressed="false" data-i="${i}">${c.name}</button>`).join('')
+
+// 영상 위 절반은 색, 아래 절반은 투명도. 둘을 합쳐 배경 없는 인물로 그린다.
+function paint(){
+  if(clip.readyState<2||clip.videoHeight!==clip.videoWidth*2)return
+  pen.drawImage(clip,0,0,512,1024)
+  const a=pen.getImageData(0,0,512,512),m=pen.getImageData(0,512,512,512).data,d=a.data
+  for(let i=0;i<d.length;i+=4)d[i+3]=m[i]
+  out.putImageData(a,0,0);out.clearRect(0,0,512,3)
+  still.style.visibility='hidden'
 }
-tourBtn.onclick=()=>show(at>=COURSES.length?-1:at+1)
-list.onclick=e=>{const id=e.target.dataset.say;if(!id)return;show(COURSES.findIndex(c=>c[0]===id));document.querySelector('.hero').scrollIntoView({behavior:'smooth'})}
-show(-1)
+const next=clip.requestVideoFrameCallback?f=>clip.requestVideoFrameCallback(f):f=>requestAnimationFrame(f)
+function loop(){paint();if(clip.paused||clip.ended){looping=false;return}next(loop)}
+function label(){
+  if(dead){snd.hidden=true;return}
+  snd.hidden=false
+  snd.textContent=blocked||quiet?'소리 켜기':!clip.paused&&!clip.ended?'소리 끄기':'다시 듣기'
+}
+function play(){
+  if(dead)return
+  clip.muted=quiet||blocked
+  clip.currentTime=0
+  clip.play().catch(()=>{if(!clip.muted){blocked=true;clip.muted=true;clip.play().catch(()=>{})}label()})
+}
+function load(id){
+  clearTimeout(timer);dead=false;clip.src=`hello/${id}.mp4?v=1`;play()
+}
+clip.addEventListener('playing',()=>{if(!looping){looping=true;next(loop)}label()})
+clip.addEventListener('ended',()=>{paint();label();advance()})
+clip.addEventListener('pause',label)
+clip.addEventListener('error',()=>{dead=true;still.style.visibility='visible';out.clearRect(0,0,512,512);label();clearTimeout(timer);timer=setTimeout(advance,8000)})
+
+function sound(on){
+  quiet=!on;blocked=false
+  try{localStorage.setItem('lo-quiet',on?'0':'1')}catch(e){}
+}
+snd.onclick=()=>{
+  if(blocked||quiet){sound(true);play()}
+  else if(!clip.paused&&!clip.ended){sound(false);clip.muted=true}
+  else play()
+  label()
+}
+// 자동 재생이 소리 없이 시작됐으면, 화면을 처음 누를 때 소리로 다시 들려 준다.
+document.addEventListener('click',e=>{
+  if(!blocked||e.target.closest('a,button'))return
+  blocked=false;play()
+})
+
+function panel(c){
+  const info=$('info')
+  info.innerHTML=`<h2>${c.name}</h2><ul>${c.lines.map(t=>`<li>${t}</li>`).join('')}</ul>`+
+    (c.note?`<p class="note">${c.note}</p>`:'')+
+    (c.go?`<div class="acts"><a class="btn main" href="${c.go[0]}">${c.name} ${c.go[1]}</a>${c.more?`<a class="btn" href="${c.more[0]}">${c.more[1]}</a>`:''}${c.key?'<button type="button" class="btn" id="lessonBtn" style="background:none;font:inherit;font-weight:750;cursor:pointer">설명 보기</button>':''}</div>`:'')
+  const b=$('lessonBtn');if(b)b.onclick=()=>{blocked=false;scene(0)}
+}
+function close(){
+  step=-1;$('board').hidden=true;$('board').innerHTML='';document.querySelector('.stage').classList.remove('lesson')
+}
+// 칠판 장면 k 를 그리고 그 장면의 영상을 튼다. 끝나면 다음 장면, 다 보면 과정 안내로 돌아간다.
+function scene(k){
+  const c=COURSES[at],list=LO_BOARD.courses[c.key],sc=list[k]
+  step=k
+  const board=$('board')
+  board.innerHTML=`<div class="bar"><strong>${c.name}</strong><span class="dots">${list.map((_,i)=>`<button type="button" class="dot" data-k="${i}" aria-label="${i+1}번째 설명"${i===k?' aria-current="step"':''}>${i+1}</button>`).join('')}</span><button type="button" class="skip">건너뛰기</button><a href="${c.go[0]}">들어가기</a></div><div class="sheet">${LO_BOARD.draw(sc)}</div><p class="cap">${sc.say}</p>`
+  board.hidden=false;document.querySelector('.stage').classList.add('lesson')
+  board.querySelector('.skip').onclick=()=>{close();clearTimeout(timer);clip.pause()}
+  board.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{blocked=false;scene(Number(b.dataset.k))})
+  window.scrollTo(0,0)
+  load(sc.clip)
+}
+function advance(){
+  const c=COURSES[at]
+  if(!c||!c.key)return
+  const list=LO_BOARD.courses[c.key]
+  if(step<0){if(clip.getAttribute('src').includes(c.clip))scene(0)}
+  else if(step+1<list.length)scene(step+1)
+  else close()
+}
+function show(i){
+  close()
+  at=i
+  tabs.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
+  const c=COURSES[i]
+  $('hello').hidden=!!c;$('info').hidden=!c
+  if(c)panel(c)
+  blocked=false
+  load(c?c.clip:'m0')
+}
+tabs.onclick=e=>{const b=e.target.closest('button');if(b)show(Number(b.dataset.i)===at?-1:Number(b.dataset.i))}
+load('m0')
 </script>
 </body>
 </html>
