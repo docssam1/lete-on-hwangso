@@ -22,8 +22,15 @@
     '#loGate input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:9px 10px;border:1px solid #d6dbd8;border-radius:8px;font:inherit;font-size:16px}' +
     '#loGate button,#loGate a{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:10px;border-radius:8px;border:1px solid #d6dbd8;background:#fff;color:#17211d;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}' +
     '#loGate button.main{background:#1d6a50;border-color:#1d6a50;color:#fff}#loGate button:disabled{opacity:.5}' +
-    '#loGate .err{color:#a3261d;font-weight:700}#loGate :focus-visible{outline:3px solid #e0a100;outline-offset:2px}'
+    '#loGate .err{color:#a3261d;font-weight:700}#loGate :focus-visible{outline:3px solid #e0a100;outline-offset:2px}' +
+    '#loGate .spin{width:40px;height:40px;margin:0 0 14px;border:5px solid #d6dbd8;border-top-color:#1d6a50;border-radius:50%;animation:lo-spin .9s linear infinite}' +
+    '@keyframes lo-spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#loGate .spin{animation-duration:3s}}'
   document.head.appendChild(style)
+
+  // 문제 자료(defer 스크립트)가 다 읽히기 전에는 '불러오는 중' 화면을 덮어 둔다.
+  const SPIN = '<div class="spin" aria-hidden="true"></div>'
+  let parsed = document.readyState === 'complete'
+  if (!parsed) document.addEventListener('DOMContentLoaded', () => { parsed = true; if (open) box().hidden = true }, { once: true })
 
   const read = () => { try { return localStorage.getItem(STORE) || '' } catch (e) { return '' } }
   const write = token => { try { token ? localStorage.setItem(STORE, token) : localStorage.removeItem(STORE) } catch (e) {} }
@@ -54,7 +61,8 @@
   function allow(who) {
     name = who
     open = true
-    box().hidden = true
+    if (parsed) box().hidden = true
+    else card(SPIN + '<h1>불러오는 중입니다</h1><p>자료가 많으면 몇 분 걸릴 수 있습니다. 창을 닫지 말고 기다려 주세요.</p>')
     document.documentElement.classList.remove('lo-pending')
     waiting.splice(0).forEach(fn => fn())
   }
@@ -95,7 +103,7 @@
   async function check() {
     const token = read()
     if (!token) return form()
-    card('<h1>승인 확인 중</h1>')
+    card(SPIN + '<h1>승인 확인 중</h1>')
     try {
       const r = await rpc('lo_check', { p_token: token, p_course: course })
       if (r.ok) return allow(r.name)
