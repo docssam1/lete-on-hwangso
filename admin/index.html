@@ -33,7 +33,7 @@ button.stop{color:var(--red);min-height:36px;padding:4px 10px;font-size:14px}
 <body>
 <header><div><b>통합 승인 관리</b><a href="../">첫 화면</a></div></header>
 <main>
-<p class="note">중등 선발과 고등 선발의 승인을 한 번에 냅니다. 초등 문제은행·편입·어드바이저는 아직 여기서 다루지 않습니다.</p>
+<p class="note">중등 선발과 고등 선발의 승인은 2번에서, 편입 승인은 4번에서 냅니다. 초등과 어드바이저는 아직 여기서 다루지 않습니다.</p>
 
 <h2>1. 관리자 입장</h2>
 <div class="two">
@@ -41,7 +41,7 @@ button.stop{color:var(--red);min-height:36px;padding:4px 10px;font-size:14px}
     <label>관리자 이름<input id="midName" autocomplete="off" required></label>
     <label>관리자 승인번호<input id="midCode" type="password" autocomplete="off" required></label>
     <button>중등 입장</button></form>
-  <form id="highLogin"><b>고등 관리자</b> <span id="highState" class="note">입장 전</span>
+  <form id="highLogin"><b>고등·편입 관리자</b> <span id="highState" class="note">입장 전</span>
     <label>선생님 아이디 또는 이메일<input id="highId" autocomplete="username" autocapitalize="none" required></label>
     <label>비밀번호<input id="highPw" type="password" autocomplete="current-password" required></label>
     <button>고등 입장</button></form>
@@ -63,6 +63,19 @@ button.stop{color:var(--red);min-height:36px;padding:4px 10px;font-size:14px}
 
 <h2>3. 승인 목록</h2>
 <div class="scroll"><table><thead><tr><th>이름</th><th>중등</th><th>고등</th></tr></thead><tbody id="rows"><tr><td colspan="3" class="note">관리자로 입장하면 나옵니다.</td></tr></tbody></table></div>
+
+<h2>4. 편입 승인 (새 사이트 전용)</h2>
+<p class="note">고등·편입 관리자로 입장하면 쓸 수 있습니다. 원래 사이트의 승인과는 따로 저장됩니다.</p>
+<form id="loGrant"><fieldset id="loBox" disabled>
+  <div class="two">
+    <label>학생 이름<input id="loName" maxlength="80" required></label>
+    <label>편입 만료일<input id="loUntil" type="date" required></label>
+  </div>
+  <button class="main">편입 승인</button>
+</fieldset></form>
+<p id="loMsg" class="err" aria-live="polite"></p>
+<div id="loResult" class="result" hidden></div>
+<div class="scroll"><table><thead><tr><th>이름</th><th>상태</th><th></th></tr></thead><tbody id="loRows"><tr><td colspan="3" class="note">관리자로 입장하면 나옵니다.</td></tr></tbody></table></div>
 </main>
 <script>
 const SB='https://fgahqumaldheqettmvqg.supabase.co'
@@ -120,7 +133,7 @@ $('midLogin').onsubmit=e=>{e.preventDefault();busy(e.submitter,async()=>{
 $('highLogin').onsubmit=e=>{e.preventDefault();busy(e.submitter,async()=>{
   const id=$('highId').value.trim()
   const r=await call(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:HIGH_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:id.includes('@')?id:id.toLowerCase()+'@auth.gfield.invalid',password:$('highPw').value})}).catch(()=>{throw new Error('아이디 또는 비밀번호를 확인해 주세요.')})
-  $('highPw').value='';staff=r.access_token;store.setItem('highselectExamStaff',staff);await loadHigh();render()},'loginMsg')}
+  $('highPw').value='';staff=r.access_token;store.setItem('highselectExamStaff',staff);await loadLo().catch(x=>{$('loMsg').textContent=x.message});await loadHigh();render()},'loginMsg')}
 
 const randomCode=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()
 function show(name,code,done,failed,retry){
@@ -169,6 +182,28 @@ $('rows').onclick=async e=>{const b=e.target.closest('button.stop');if(!b)return
 
 $('until').value=new Date(Date.now()+30*86400000).toISOString().slice(0,10)
 if(midToken)loadMid().then(render).catch(()=>{midToken='';store.removeItem('hsm-session-token-v2')})
+const lo=(fn,body={})=>call(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:HIGH_KEY,Authorization:'Bearer '+staff,'Content-Type':'application/json'},body:JSON.stringify(body)})
+async function loadLo(){
+  const list=await lo('lo_admin_list')
+  if(!list)throw new Error('이 계정은 편입 승인 관리자가 아닙니다.')
+  $('loBox').disabled=false
+  $('loRows').innerHTML=list.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.active?esc(m.until)+'까지':'중지'}</td><td>${m.active?`<button class="stop" data-lo="${esc(m.name)}">편입 중지</button>`:''}</td></tr>`).join('')||'<tr><td colspan="3" class="note">승인한 학생이 없습니다.</td></tr>'
+}
+$('loGrant').onsubmit=e=>{e.preventDefault();busy(e.submitter,async()=>{
+  $('loResult').hidden=true
+  const name=$('loName').value.normalize('NFKC').trim()
+  if(!name)throw new Error('학생 이름을 적어 주세요.')
+  const code=randomCode()
+  const r=await lo('lo_admin_grant',{p_name:name,p_code:code,p_until:$('loUntil').value})
+  if(!r||!r.ok)throw new Error('편입 승인을 저장하지 못했습니다. 이름과 만료일을 확인해 주세요.')
+  const box=$('loResult');box.hidden=false
+  box.innerHTML=`<b>${esc(name)}</b> · 편입 승인<div class="code">${r.newCode?esc(code):'기존 번호 그대로'}</div>${r.newCode?'<p class="note">이 번호는 다시 볼 수 없습니다. 지금 학생에게 전달하세요.</p>':''}`
+  $('loName').value='';await loadLo()},'loMsg')}
+$('loRows').onclick=e=>{const b=e.target.closest('button[data-lo]');if(!b)return
+  if(!confirm(`${b.dataset.lo} 학생의 편입 접속을 중지할까요?`))return
+  busy(b,async()=>{await lo('lo_admin_stop',{p_name:b.dataset.lo});await loadLo()},'loMsg')}
+$('loUntil').value=new Date(Date.now()+90*86400000).toISOString().slice(0,10)
+if(staff)loadLo().catch(x=>{$('loMsg').textContent=x.message})
 if(staff)loadHigh().then(render).catch(()=>{staff='';store.removeItem('highselectExamStaff')})
 </script>
 </body>
