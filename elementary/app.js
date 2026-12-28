@@ -490,6 +490,9 @@ ${wrongList(e, wrong)}`;
     Promise.resolve().then(go[a] || home).catch(x => { main.innerHTML = `<div class="empty" style="margin-top:28px"><h2>열지 못했습니다</h2><p>${esc(x.message)}</p><a class="btn" href="#/">첫 화면으로</a></div>`; });
     if (rest !== 'report') scrollTo(0, 0);
   }
-  addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });
-  route();
+  // 승인받은 학생에게만 화면을 그린다(assets/gate.js). 잠겨 있는 동안에는 인사말 영상도 틀지 않는다.
+  window.LO_GATE.ready(() => {
+    addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });
+    route();
+  });
 })();

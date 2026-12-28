@@ -7,6 +7,7 @@
   const KEY = 'sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I'   // 공개용 키. 승인 판단은 서버가 한다.
   const STORE = 'lo-session'
   const course = document.currentScript.dataset.course
+  const HOME = new URL('../', document.currentScript.src).href
   const waiting = []
   let name = '', open = false
 
@@ -46,7 +47,7 @@
   }
   function card(html) {
     const g = box()
-    g.innerHTML = '<div class="card">' + html + '<a href="../">첫 화면으로</a></div>'
+    g.innerHTML = '<div class="card">' + html + '<a href="' + HOME + '">첫 화면으로</a></div>'
     return g
   }
 
