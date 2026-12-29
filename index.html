@@ -132,6 +132,27 @@ nav .wrap{padding:0 8px}
 .tabs{gap:5px}
 .tabs button{min-height:56px;font-size:14px;padding:6px 2px}
 }
+.guide{background:var(--paper);color:var(--ink);padding:44px 0 40px;scroll-margin-top:0}
+.guide .wrap{max-width:880px}
+.guide h2{font-size:32px;font-weight:850;letter-spacing:-.04em;line-height:1.3}
+.guide .lead{margin-top:10px;font-size:18px;color:var(--dim)}
+.guide section{margin-top:36px;border-top:2px solid var(--ink);padding-top:16px}
+.guide h3{margin:0 0 12px;font-size:21px;font-weight:850;letter-spacing:-.03em;color:var(--deep)}
+.guide p{margin:12px 0 0}
+.guide .src{font-size:13px;color:var(--dim)}
+.tb{overflow-x:auto;margin-top:10px}.tb:first-of-type{margin-top:0}
+.guide table{width:100%;border-collapse:collapse;font-size:15px}
+.guide th,.guide td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.guide thead th{background:#eef3f0;font-weight:750}
+.guide tbody th{font-weight:750;white-space:nowrap}
+.guide ul.pts{list-style:disc;padding-left:20px}.guide ul.pts li{margin:6px 0}
+.guide ol.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;counter-reset:f}
+.guide ol.flow li{counter-increment:f;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px}
+.guide ol.flow b{display:block;font-weight:850}.guide ol.flow b::before{content:counter(f) ". ";color:var(--accent)}
+.guide ol.flow span{display:block;margin-top:4px;font-size:15px;color:var(--dim)}
+.guide .back{margin-top:36px;text-align:center}
+.guide .back button{min-height:48px;padding:10px 22px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--deep);font:750 16px P,sans-serif;cursor:pointer}
+@media(max-width:760px){.guide{padding-top:30px}.guide h2{font-size:25px}.guide table{font-size:14px}.guide th,.guide td{padding:7px 5px}.guide tbody th{white-space:normal}}
 </style>
 </head>
 <body>
@@ -154,16 +175,18 @@ nav .wrap{padding:0 8px}
   </div>
   <nav aria-label="과정 고르기"><div class="wrap tabs" id="tabs"></div></nav>
 </main>
+<section class="guide" id="guide" aria-label="과정 자세한 안내"></section>
 <footer><div class="wrap">자료는 승인받은 학생에게 열립니다. 지필드 영재교육이 만든 대비 과정이며, 생각하는 황소의 공식 사이트가 아닙니다. <a href="admin/">관리자</a></div></footer>
 <video id="clip" playsinline muted preload="auto" hidden></video>
 <script src="board.js?v=4"></script>
+<script src="guide.js?v=1"></script>
 <script>
 const COURSES=[
  {name:'초등 선발',clip:'m1',key:'elem',lines:['설명회 영상과 기출문제로 시험 살펴보기','시그니처·최종 모의고사와 문항별 풀이 강의','채점 진단, 유사문제, 심화 문제은행'],go:['elementary/','들어가기'],more:['hselementary/','심화 문제은행']},
  {name:'중등 선발',clip:'m2',key:'mid',lines:['40문항 성취도 진단으로 지금 위치 확인','실전 모의고사 3회와 최종 모의고사','풀이 영상, 유사문제, 클리닉'],go:['middle/','들어가기']},
  {name:'고등 선발',clip:'m3',key:'high',lines:['중등 누적 범위 실전 모의고사 1~4회와 최종','시험지·정답해설·학습분석지 인쇄','문항별 채점과 약한 단원 진단'],go:['high/','들어가기']},
  {name:'편입',clip:'m4',key:'t42',lines:['상품 1 · 일품 선발 모의고사 1~4회와 최종','상품 2 · 실력 이상 모의고사 1~4회와 최종','두 상품은 따로 승인 · 음성 판서와 유사문제 인쇄'],go:['transfer/','들어가기']},
- {name:'어드바이저',clip:'m5',lines:['승인받은 학생이 자기 학습 방향을 살펴봅니다'],note:'지금 준비하고 있습니다.'}
+ {name:'어드바이저',clip:'m5',guide:'adv',lines:['모르는 문제를 고르면 힌트부터 보여 줍니다','칠판 풀이, 유사문제, 오답노트 인쇄','일품·실력·심화 세 레벨'],go:['hselementary/advisor/','들어가기']}
 ]
 const $=id=>document.getElementById(id),clip=$('clip'),face=$('face'),still=$('still'),snd=$('snd'),tabs=$('tabs')
 const out=face.getContext('2d'),buf=document.createElement('canvas');buf.width=512;buf.height=1024
@@ -196,7 +219,7 @@ function play(){
   clip.play().catch(()=>{if(!clip.muted){blocked=true;clip.muted=true;clip.play().catch(()=>{})}label()})
 }
 function load(id){
-  clearTimeout(timer);dead=false;clip.src=`hello/${id}.mp4?v=1`;play()
+  clearTimeout(timer);dead=false;clip.src=`hello/${id}.mp4?v=${id==='m5'?2:1}`;play()
 }
 clip.addEventListener('playing',()=>{if(!looping){looping=true;next(loop)}label()})
 clip.addEventListener('ended',()=>{paint();label();advance()})
@@ -225,6 +248,12 @@ function panel(c){
     (c.note?`<p class="note">${c.note}</p>`:'')+
     (c.go?`<div class="acts"><a class="btn main" href="${c.go[0]}">${c.name} ${c.go[1]}</a>${c.more?`<a class="btn" href="${c.more[0]}">${c.more[1]}</a>`:''}${c.key?'<button type="button" class="btn" id="lessonBtn" style="background:none;font:inherit;font-weight:750;cursor:pointer">설명 보기</button>':''}</div>`:'')
   const b=$('lessonBtn');if(b)b.onclick=()=>{blocked=false;scene(0)}
+  const more=document.createElement('a');more.className='btn';more.href='#guide';more.textContent='자세한 안내 ↓'
+  info.querySelector('.acts').append(more)
+}
+function guide(c){
+  $('guide').innerHTML=LO_GUIDE(c?c.key||c.guide:'home')
+  $('guide').querySelector('[data-top]').onclick=()=>window.scrollTo({top:0,behavior:'smooth'})
 }
 function close(){
   step=-1;$('board').hidden=true;$('board').innerHTML='';document.querySelector('.stage').classList.remove('lesson')
@@ -256,10 +285,12 @@ function show(i){
   const c=COURSES[i]
   $('hello').hidden=!!c;$('info').hidden=!c
   if(c)panel(c)
+  guide(c)
   blocked=false
   load(c?c.clip:'m0')
 }
 tabs.onclick=e=>{const b=e.target.closest('button');if(b)show(Number(b.dataset.i)===at?-1:Number(b.dataset.i))}
+guide(null)
 load('m0')
 </script>
 </body>
