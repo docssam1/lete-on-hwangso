@@ -8,6 +8,8 @@
   const ROUNDS = [['r01', '1회', '1회'], ['r02', '2회', '2회'], ['r03', '3회', '3회'], ['r04', '4회', '4회'], ['r05', '최종', '최종(마무리)']]
     .map(([id, tab, name]) => ({ id, tab, name: name + ' 모의고사' }));
   const KIND = { paper: '시험지', solution: '정답·해설', analysis: '학습분석지' };
+  const STUDY = ['r01'];   // 학습 도우미(힌트·판서·유사문제)를 붙인 회차
+  const studyLink = (r, wrong) => `study/#${wrong ? 'attempt=' + r.id : 'exam=sh-selection-' + r.id}`;
   const HINT = '<p class="hint">화면에 있는 인쇄 단추를 눌러 주세요.</p>';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const two = n => String(n).padStart(2, '0');
@@ -139,7 +141,7 @@
   function home() {
     main.innerHTML = `<section class="hero"><div class="wrap"><div class="txt"><p class="kick">생각하는 황소 고등 선발 대비</p><h1>중등 누적 범위를 <br>실전으로 점검합니다</h1><p class="say">모의고사 다섯 회입니다. 시험지를 인쇄해 110분 동안 풀고, 해설을 보며 O·X로 채점해 주세요.</p><button class="btn main" id="pick">회차 고르기</button></div><div class="stage"><img src="../assets/hello.webp?v=2" width="512" height="512" alt="지필드 영재교육 선생님"></div></div></section>
 <section class="block" id="rounds"><h2>모의고사</h2><div class="tabs" role="group" aria-label="회차 선택">${ROUNDS.map(x => `<button class="btn" data-tab="${x.id}" aria-pressed="${x.id === current}">${x.tab}</button>`).join('')}</div><div id="card"></div></section>
-<section class="block"><h2>이렇게 공부합니다</h2><ol class="manage"><li><b>시험</b><span>시험지를 인쇄해 40문항을 110분에 맞춰 풉니다.</span></li><li><b>채점</b><span>정답·해설을 보며 문항마다 O 또는 X를 표시합니다.</span></li><li><b>복습</b><span>보완할 단원을 확인하고 틀린 번호의 해설 쪽을 다시 봅니다.</span></li></ol></section>`;
+<section class="block"><h2>이렇게 공부합니다</h2><ol class="manage"><li><b>시험</b><span>시험지를 인쇄해 40문항을 110분에 맞춰 풉니다.</span></li><li><b>채점</b><span>정답·해설을 보며 문항마다 O 또는 X를 표시합니다.</span></li><li><b>복습</b><span>보완할 단원을 확인하고 틀린 번호의 해설 쪽을 다시 봅니다. 1회는 힌트·판서·유사문제로 다시 풉니다.</span></li></ol></section>`;
     main.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => choose(b.dataset.tab); });
     document.getElementById('pick').onclick = () => document.getElementById('rounds').scrollIntoView({ block: 'start' });
     choose(current);
@@ -157,6 +159,7 @@
 <div><dt>정답·해설<small id="n-solution"></small></dt><dd><a class="btn" href="#/solution/${id}">정답·해설 보기</a>${printButton(id, 'solution', '정답·해설 인쇄')}</dd></div>
 <div><dt>학습분석지<small id="n-analysis"></small></dt><dd>${printButton(id, 'analysis', '학습분석지 인쇄')}</dd></div>
 <div><dt>채점·진단<small>O·X 표시</small></dt><dd><a class="btn" href="#/check/${id}">채점·진단 하기</a></dd></div>
+${STUDY.includes(id) ? `<div><dt>학습 도우미<small>힌트 · 판서 · 유사문제</small></dt><dd><a class="btn" href="${studyLink(r)}">문제별로 공부하기</a>${done?.wrong.length ? `<a class="btn main" href="${studyLink(r, true)}">틀린 문제 다시 풀기</a>` : ''}</dd></div>` : ''}
 </dl>`;
     // 쪽수는 자료를 읽은 뒤에 적는다. 읽지 못하면 단추를 눌렀을 때 이유를 알려 준다.
     info(id).then(d => {
@@ -202,6 +205,7 @@
     const done = ROUNDS.filter(x => last(x.id));
     return `<h2>진단 결과</h2><dl class="score"><div><dt>맞은 문항</dt><dd>${40 - wrong.length}<small> / 40</small></dd></div><div><dt>100점 환산</dt><dd>${points(wrong)}<small> 점</small></dd></div><div><dt>틀린 문항</dt><dd>${wrong.length}<small> 개</small></dd></div></dl>
 ${before ? `<p class="dim">지난번 ${40 - before.length}문항 정답. 지난번에도 틀린 문제 · ${wrong.filter(n => before.includes(n)).map(n => n + '번').join(', ') || '없음'}</p>` : ''}
+${STUDY.includes(r.id) && wrong.length ? `<a class="btn main big" href="${studyLink(r, true)}">틀린 ${wrong.length}문제 다시 풀기 · 힌트, 판서, 유사문제</a>` : ''}
 <h2>영역별 결과</h2><ul class="areas">${group('area').map(g => { const ok = g.total - g.bad.length; return `<li><b>${esc(g.name)}</b><i style="--w:${Math.round(ok / g.total * 100)}%"></i><span>${ok} / ${g.total}</span></li>`; }).join('')}</ul>
 ${miss.length ? `<h2>보완할 단원과 유형</h2><p class="dim">단원에서 틀린 비율이 높은 순서입니다. 번호를 누르면 그 문제의 해설 쪽이 열립니다.</p><ul class="weak">${weak.map(g => `<li><h3>${esc(g.name)} <span>${g.total}문항 중 ${g.bad.length}개 틀림</span></h3><ol>${g.bad.map(x => `<li><a class="btn" href="#/solution/${r.id}/q${x.n}" aria-label="${x.n}번 해설 보기">${x.n}번 해설</a><span>${esc(x.type)}</span></li>`).join('')}</ol></li>`).join('')}</ul>` : '<h2>모든 문항을 맞혔습니다</h2>'}
 ${done.length > 1 ? `<h2>회차별 기록</h2><table class="tb"><thead><tr><th>회차</th><th>맞은 문항</th><th>100점 환산</th></tr></thead><tbody>${done.map(x => `<tr${x === r ? ' class="on"' : ''}><th>${x.tab}</th><td>${40 - last(x.id).wrong.length} / 40</td><td>${points(last(x.id).wrong)}점</td></tr>`).join('')}</tbody></table>` : ''}
