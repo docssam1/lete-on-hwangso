@@ -22,7 +22,7 @@ header b{font-weight:850;font-size:17px}header img{height:30px;width:auto}
 .talk{align-self:center;padding-bottom:28px}
 h1{font-size:44px;line-height:1.24;font-weight:850;letter-spacing:-.04em}
 .say{margin-top:18px;max-width:28em;font-size:19px;color:var(--mist)}
-.info[hidden],.hello[hidden]{display:none}
+.info[hidden],.hello[hidden],.snd[hidden]{display:none}
 .info h2{font-size:38px;font-weight:850;letter-spacing:-.04em;line-height:1.25}
 .info ul{margin-top:18px;border-top:1px solid #ffffff33}
 .info li{padding:10px 0;border-bottom:1px solid #ffffff33}
@@ -178,8 +178,8 @@ nav .wrap{padding:0 8px}
 <section class="guide" id="guide" aria-label="과정 자세한 안내"></section>
 <footer><div class="wrap">자료는 승인받은 학생에게 열립니다. 지필드 영재교육이 만든 대비 과정이며, 생각하는 황소의 공식 사이트가 아닙니다. <a href="admin/">관리자</a></div></footer>
 <video id="clip" playsinline muted preload="auto" hidden></video>
-<script src="board.js?v=4"></script>
-<script src="guide.js?v=1"></script>
+<script src="board.js?v=5"></script>
+<script src="guide.js?v=2"></script>
 <script>
 const COURSES=[
  {name:'초등 선발',clip:'m1',key:'elem',lines:['설명회 영상과 기출문제로 시험 살펴보기','시그니처·최종 모의고사와 문항별 풀이 강의','채점 진단, 유사문제, 심화 문제은행'],go:['elementary/','들어가기'],more:['hselementary/','심화 문제은행']},
@@ -198,7 +198,7 @@ tabs.innerHTML=COURSES.map((c,i)=>`<button type="button" aria-pressed="false" da
 
 // 영상 위 절반은 색, 아래 절반은 투명도. 둘을 합쳐 배경 없는 인물로 그린다.
 function paint(){
-  if(clip.readyState<2||clip.videoHeight!==clip.videoWidth*2)return
+  if(dead||clip.readyState<2||clip.videoHeight!==clip.videoWidth*2)return
   pen.drawImage(clip,0,0,512,1024)
   const a=pen.getImageData(0,0,512,512),m=pen.getImageData(0,512,512,512).data,d=a.data
   for(let i=0;i<d.length;i+=4)d[i+3]=m[i]
@@ -268,7 +268,11 @@ function scene(k){
   board.querySelector('.skip').onclick=()=>{close();clearTimeout(timer);clip.pause()}
   board.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{blocked=false;scene(Number(b.dataset.k))})
   window.scrollTo(0,0)
-  load(sc.clip)
+  if(sc.clip)load(sc.clip);else hold()
+}
+// 영상이 없는 장면: 멈춘 그림을 두고 글을 읽을 시간을 준 뒤 넘어간다.
+function hold(){
+  clearTimeout(timer);dead=true;clip.pause();still.style.visibility='visible';out.clearRect(0,0,512,512);label();timer=setTimeout(advance,14000)
 }
 function advance(){
   const c=COURSES[at]
