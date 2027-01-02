@@ -602,3 +602,83 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 
 @media (min-width:950px){.course-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media print{.diagnostic-page .rate{grid-template-columns:56mm 1fr 14mm 15mm}}
+
+/* 편입 문제은행의 여러 그림을 한 묶음으로 배치한다. */
+.problem-text,.board,.content,.question{min-width:0;overflow-wrap:anywhere}
+:is(.problem-text,.content) .source52-p54e42-diagrams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+:is(.problem-text,.content) .source52-p54e42-diagrams figure{margin:0;min-width:0;text-align:center}
+@media print{
+ #print .exercise-page .content svg{max-width:100%;max-height:39mm;margin:1mm auto}
+ #print .exercise-page .content figure{margin:0}
+ #print .exercise-page .content .source52-p54e42-diagrams svg{max-height:23mm}
+ #print .key span{overflow-wrap:anywhere;min-width:0}
+}
+
+.problem-text .ink-wrap:has(>svg:not([style])){width:100%}
+.problem-text .ink-wrap>svg:not([style]):not(.ink-layer){width:100%}
+
+.source41-e4-card-row .ink-wrap{width:14%;margin:0}
+.source41-e4-card-row .ink-wrap>svg:not(.ink-layer){width:100%!important}
+.source41-e4-face-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.source41-e4-face-grid svg{margin:0 auto}
+@media print{
+ #print .exercise-page .content .source41-e4-face-grid svg{max-height:14mm}
+ #print .solution-list .content .source41-e4-face-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+
+/* 문제은행 그림의 선, 눈금과 면 표시 */
+.source41-number-line__axis,.source41-number-line__tick{stroke:#4f4f4f!important;stroke-width:1.6!important}
+.source41-angle-rays .source41-angle-center{fill:#353535;stroke:#fff;stroke-width:1}
+.source41-angle-rays .source41-equal-angle-mark{fill:#222222;stroke:#fff;stroke-width:.8}
+.source41-angle-web .source41-angle-center,.source41-equilateral-fan .source41-angle-center{fill:#353535;stroke:#fff;stroke-width:1}
+.source41-polygon-angle-mark,.source41-equal-angle-mark{fill:#222222!important;stroke:#fff!important;stroke-width:.9!important}
+.source41-angle-center{fill:#353535!important;stroke:#fff!important;stroke-width:1!important}
+.source41-extension-line{stroke:#919191!important;stroke-width:1.45!important;stroke-dasharray:4 3}
+.source41-angle-five .source41-equal-angle-mark{fill:#222222;stroke:#fff;stroke-width:.85}
+.source41-clock .source41-clock-tick{stroke:#bbbbbb;stroke-width:.9}
+.source41-clock .source41-clock-tick.is-major{stroke:#555555;stroke-width:1.8}
+.source52-range-line .source52-range-axis, .source52-range-line .source52-range-tick line { stroke: #111; stroke-width: 1.2; fill: none; vector-effect: non-scaling-stroke; }
+.source52-range-line .source52-range-tick text { font-family: var(--bank-font, Pretendard, "Malgun Gothic", Arial, sans-serif); font-size: 24px; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: 0; text-anchor: middle; fill: #111; stroke: none; }
+.source52-range-line .source52-range-interval { stroke: #111; stroke-width: 3.5; fill: none; }
+.source52-range-line .source52-range-endpoint { stroke: #111; stroke-width: 1.7; }
+.source52-range-line .source52-range-endpoint.is-open { fill: #fff; }
+.source52-range-line .source52-range-endpoint.is-closed { fill: #111; }
+.source52-e44-graph .axis, .source52-e44-graph .break { fill: none; stroke: #30343b; stroke-width: 1.5; }
+.source52-e44-graph .major { stroke: #60656e; stroke-width: 1.2; }
+.source52-e44-graph .minor { stroke: #aeb3bc; stroke-width: .65; stroke-dasharray: 2 2; }
+.source52-e44-graph .vgrid { stroke: #858a93; stroke-width: .9; }
+.source52-e44-graph .female-line { fill: none; stroke: #27374b; stroke-width: 3; }
+.source52-e44-graph .male-line { fill: none; stroke: #27374b; stroke-width: 2.5; stroke-dasharray: 7 5; }
+.source52-e44-graph .female-point, .source52-e44-graph .male-point { fill: #27374b; stroke: white; stroke-width: 1; }
+.source52-e44-graph .highlight-band { fill: #fff2b3; fill-opacity: .5; stroke: #c28700; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.source52-e44-graph .highlight-point { fill: none; stroke: #c28700; stroke-width: 2.2; }
+.source52-e44-graph .chart-title { font-size: 17px; font-weight: 700; fill: #20242b; }
+.source52-e44-graph .tick, .source52-e44-graph .year { font-size: 13px; fill: #20242b; }
+.source52-e44-graph .axis-unit, .source52-e44-graph .series-label { font-size: 12px; fill: #20242b; }
+.source52-p49m4-outline { fill: none; stroke: #28241e; stroke-width: 2.4; stroke-linejoin: round; }
+.source52-p49m4-grid { fill: none; stroke: #5f5a51; stroke-width: 1.7; }
+.source52-p48e13-edge { stroke: #29251f; stroke-width: 2.1; fill: none; }
+.source52-p48e13-hidden-edge { stroke: #8e877b; stroke-width: 1.4; stroke-dasharray: 5 5; fill: none; }
+.source52-p48e13-cut-edge { stroke: #29251f; stroke-width: 2.1; fill: none; }
+.source52-p48e13-dimension-line { stroke: #71695c; stroke-width: 1.25; fill: none; }
+.source52-p48e13-arrow { fill: #71695c; stroke: none; }
+.source52-p48e13-dimension { fill: #191511; font: 26px "Pretendard", sans-serif; text-anchor: middle; }
+.source52-p49m5-outline { fill: none; stroke: #28241e; stroke-width: 2.5; stroke-linejoin: round; }
+.source52-p49m5-dimensions line { stroke: #686257; stroke-width: 1.2; }
+.source52-p49m5-dimensions text { fill: #3d3932; font: 17px sans-serif; }
+.p53m3-net rect{fill:#fff;stroke:none}
+.p53m3-net .p53m3-outline,.p53m3-net .p53m3-folds{fill:none;stroke:#191511;stroke-width:1.8;stroke-linejoin:round}
+.p53m3-net text{font:600 22px 'Noto Serif KR',serif;text-anchor:middle;dominant-baseline:middle;fill:#191511}
+.source52-p54e42-cube polygon { stroke: #344354; stroke-width: 1.7; stroke-linejoin: round; }
+.source52-p54e42-cube .top { fill: #eef3f8; }
+.source52-p54e42-cube .front { fill: #dce5ed; }
+.source52-p54e42-cube .right { fill: #cbd6e2; }
+.source52-p54e42-cube text { fill: #142232; font: 700 22px/1 sans-serif; text-anchor: middle; dominant-baseline: middle; }
+.source52-p55m1-face { fill: #fff; stroke: #191511; stroke-width: 2; stroke-linejoin: round; }
+.source52-p55m1-label { fill: #191511; font-family: "Noto Serif KR", serif; font-size: 20px; font-weight: 600; }
+.source52-p55m2-faces polygon { fill: #fff; stroke: #2a241c; stroke-width: 2; stroke-linejoin: round; }
+.source52-p55m2-faces path { fill: none; stroke: #2a241c; stroke-width: 2; stroke-linejoin: round; }
+.source52-p55m2-cube text { fill: #191511; text-anchor: middle; dominant-baseline: middle; font: 600 23px "Noto Serif KR", "Batang", serif; }
+.problem-text .ink-wrap:has(.source41-e4-seven){max-width:100%}
+.problem-text .ink-wrap:has(>.source52-p54e42-cube){width:100%}
+.problem-text .ink-wrap:has(>svg[aria-label="막대그래프"]){width:100%}
