@@ -2,10 +2,11 @@
 const app=document.querySelector('#app')
 const sheet=document.querySelector('#print')
 const printFonts=Promise.allSettled([document.fonts.load('400 10.5pt ExamSerif','가'),document.fonts.load('600 11pt P','가')])
-const names=['4-2 일품 선발','4-2 실력 이상','5-1 일품 선발','5-2 일품 선발','6-1 일품 선발','5-1 실력 이상']
-const codes=['t42i','t42s','t51i','t52i','t61i','t51s']
-const advanced=()=>codes[course]==='t51s'
-const startGrade=()=>advanced()?'5-1':course<2?'4-2':ranges[course-1][0]
+const names=['4-2 일품 선발','4-2 실력 이상','5-1 일품 선발','5-2 일품 선발','6-1 일품 선발','5-1 실력 이상','6-1 실력 이상']
+const codes=['t42i','t42s','t51i','t52i','t61i','t51s','t61s']
+const upper=()=>codes[course]==='t61s'
+const advanced=()=>upper()||codes[course]==='t51s'
+const startGrade=()=>upper()?'6-1':advanced()?'5-1':course<2?'4-2':ranges[course-1][0]
 const newCourse=()=>course>=2
 const rounds=['1회','2회','3회','4회','최종회']
 const areas=['수와 연산','수와 연산','도형과 측정','도형과 측정','자료와 가능성','변화와 관계']
@@ -15,10 +16,10 @@ const ranges=[
  ['5-2','5-1','5-1'],
  ['6-1','5-2','5-1~5-2']
 ]
-const scope=()=>advanced()?'초4-1~4-2 · 두 학기':'초'+(newCourse()?ranges[course-1][1]:ranges[0][course+1])+' · 한 학기'
+const scope=()=>upper()?'초5-1~5-2 · 두 학기':advanced()?'초4-1~4-2 · 두 학기':'초'+(newCourse()?ranges[course-1][1]:ranges[0][course+1])+' · 한 학기'
 const cutSource='https://academy.prompie.com/academies/detail/mzgu8sz/생각하는황소학원/'
 const units=()=>[...new Set(list().map(q=>q.unit))].sort((a,b)=>advanced()?list().find(q=>q.unit===a).grade.localeCompare(list().find(q=>q.unit===b).grade):0)
-const areaFor=unit=>/삼각형|사각형|다각형|대칭|직육면체|각도|평면도형/.test(unit)?'도형과 측정':/그래프|평균|가능성/.test(unit)?'자료와 가능성':/규칙|대응/.test(unit)?'변화와 관계':'수와 연산'
+const areaFor=unit=>/삼각형|사각형|다각형|대칭|직육면체|각도|평면도형|합동/.test(unit)?'도형과 측정':/그래프|평균|가능성/.test(unit)?'자료와 가능성':/규칙|대응/.test(unit)?'변화와 관계':'수와 연산'
 let key,student
 let saved={},previousExams={}
 let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=3,finish=false
@@ -151,9 +152,9 @@ function normalizedAnswer(value){
  return String(value).normalize('NFKC').trim().replace(/\s/g,'').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').replace(/도$/,'°').replace(/−/g,'-')
 }
 function matchAdvanced(input,answer){
- const parse=value=>String(value).normalize('NFKC').replace(/<span class="math-fraction"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,' $1/$2')
+ const parse=value=>String(value).replace(/(cm|m)(?:²|\^2|2)/gi,'$1').replace(/제곱센티미터|제곱미터|제곱cm|제곱m/gi,'').normalize('NFKC').replace(/<span class="math-fraction"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,' $1/$2')
   .replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').replace(/(\d+)\s*와\s*/g,'$1,').replace(/도/g,'°')
-  .replace(/(몫|나머지|번째|개|장|권|원|칸|명|상자|cm|m|L|°|번)/gi,'').trim()
+  .replace(/(몫|나머지|번째|개|장|권|원|칸|명|상자|cm|m|L|°|번|초|점|쪽|줄|자리)/gi,'').trim()
  const parts=v=>parse(v).split(/\s*[,，]\s*/).map(s=>s.trim())
  const numeric=s=>{
   const f=s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/)
@@ -353,6 +354,68 @@ function markSolution(v){
   t.setAttribute('style','font:18px Hand,sans-serif;fill:#145aaf;stroke:none')
   t.textContent=value
   svg.append(t)
+ }
+ if(upper()){
+  const question=list()[number]
+  const task=question.name
+  const label=t=>labels.find(el=>el.textContent===t)
+  const write=(t,value)=>{
+   t.setAttribute('style','font:18px Hand,sans-serif;fill:#145aaf;stroke:none')
+   t.textContent=value
+  }
+  const length=s=>s.match(/(\d+)cm/)?.[1]
+  if(label('?')&&step===v.steps.length){
+   const target=label('?')
+   write(target,v.a)
+   if(task==='사다리꼴의 높이'){target.setAttribute('x',4);target.style.fontSize='14px';svg.setAttribute('viewBox','-16 0 '+(width+16)+' '+height)}
+  }
+  if(task==='마름모의 대각선'){
+   const short=v.steps[1].match(/=(\d+)cm/)[1],long=v.steps[0].match(/=(\d+)cm/)[1]
+   const polygon=svg.querySelector('polygon').points
+   const horizontal=polygon.getItem(1).x-polygon.getItem(3).x
+   const vertical=polygon.getItem(2).y-polygon.getItem(0).y
+   ink(width/2+9,height/2-9,(horizontal>=vertical?long:short)+'cm')
+   if(step>1)ink(width/2+18,height/2+22,(horizontal>=vertical?short:long)+'cm')
+  }
+  if(task==='선대칭도형의 대응변'){
+   const c=label('C'),b=label('B')
+   ink(Number(c.getAttribute('x'))+4,(Number(b.getAttribute('y'))+Number(c.getAttribute('y')))/2,length(v.steps[0])+'cm')
+   if(step>1)ink(width/2+20,Number(c.getAttribute('y'))+9,v.steps[1].match(/(\d+)cm입니다/)[1]+'cm')
+  }
+  if(task==='점대칭도형의 중심'){
+   const [left,top]=v.steps[1].match(/=\d+cm/g).map(s=>s.slice(1))
+   ink(65,68,left)
+   ink(126,113,top)
+  }
+  if(task==='합동인 삼각형의 대응변'){
+   const a=label('A'),b=label('B'),c=label('C')
+   const x=Number(a.getAttribute('x')),y=Number(b.getAttribute('y'))-12
+   const values=v.steps[0].match(/\d+cm/g)
+   ink(Math.max(19,(x+32)/2-13),y/2,values[0])
+   ink((x+Number(c.getAttribute('x')))/2+13,y/2,values[1])
+   if(step>1)ink((32+Number(c.getAttribute('x')))/2,y-7,v.a)
+  }
+  if(task==='직사각형과 삼각형의 넓이'&&step===v.steps.length){
+   const points=svg.querySelector('polygon').points
+   const x=points.getItem(2).x,y=points.getItem(0).y
+   const line=document.createElementNS('http://www.w3.org/2000/svg','path')
+   line.setAttribute('d','M'+x+' 18 V'+y)
+   line.setAttribute('style','fill:none;stroke:#145aaf;stroke-dasharray:3 2')
+   svg.append(line)
+   ink(x+16,(y+18)/2,v.a)
+  }
+  if(task==='직사각형에서 잘라 낸 넓이'){
+   const short=v.p.match(/한 변이 (\d+)cm/)[1]
+   ink(width/2,78,short+'cm × '+short+'cm');svg.setAttribute('viewBox','-18 0 '+(width+36)+' '+height)
+  }
+  if(task==='넓이와 둘레의 변화'){
+   const captions=labels.filter(t=>['처음','나중'].includes(t.textContent))
+   captions.slice(0,step).forEach((t,i)=>write(t,t.textContent+' '+v.steps[i].split('=').at(-1).replace('입니다.','')))
+  }
+  if(task==='정육면체로 나누기'&&step===v.steps.length)ink(82,80,v.a)
+  if(task==='직육면체를 자른 뒤 모서리'&&step>1)ink(80,69,'가로·세로 8번씩')
+  if(task==='정육면체를 쌓아 만든 직육면체'&&step===v.steps.length)ink(83,79,v.a)
+  return
  }
  if(labels.some(t=>t.textContent==='㉠')&&step===v.steps.length){
   const t=labels.find(t=>t.textContent==='㉠')

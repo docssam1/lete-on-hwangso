@@ -599,3 +599,6 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 .course-tabs button{min-height:50px;word-break:keep-all}
 @media(max-width:660px){.course-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.diagnostic-page .rate{margin:1.2mm 0;grid-template-columns:47mm 1fr 14mm 15mm}}
+
+@media (min-width:950px){.course-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media print{.diagnostic-page .rate{grid-template-columns:56mm 1fr 14mm 15mm}}
