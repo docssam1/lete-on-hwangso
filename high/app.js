@@ -138,10 +138,25 @@
 
   // ── 첫 화면 ─────────────────────────────────────────
   let current = 'r01';
+  /* 2026-12-14에 나온 편입 안내를 우리 말로 정리한 고등과정 일정 안내. 지점 이름·연락처는 싣지 않는다. */
+  function admitGuide() {
+    const list = items => '<ul>' + items.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+    const rows = [['초5', 'Light·Plus', '2월 17·20·24·27일', '3/2~'], ['초5·6', 'Light·Plus<br>실력정석', '5월 19·22·25·29일', '6/1~'],
+      ['초5·6', 'Light·Plus<br>실력정석', '8월 18·21·25·28일', '9/1~'], ['초5·6', 'Light·Plus', '11월 17·20·24·27일', '12/1~']];
+    return '<section class="block"><details class="admit"><summary>고등과정 일정 안내</summary>'
+      + '<p>2026년 12월 14일에 나온 안내를 정리했습니다. 내용은 거의 전국 공통이지만 날짜·시간·모집 과정은 지점마다 다를 수 있으니, 응시할 지점에 꼭 확인하세요.</p>'
+      + '<h3>시험</h3>' + list(['40문제, 1시간 50분 · 범위는 중1~3 과정 전체', '응시료는 없습니다. 연필·지우개·물통을 챙기세요.', '시험 시간: 수요일 17:30 또는 19:30, 토요일 11:00 또는 14:30', '결과 발표: 응시한 다음 주 화요일 오후 8시 이후'])
+      + '<h3>예약</h3>' + list(['문자로 미리 예약한 학생만 응시할 수 있습니다.', '수강할 지점에 예약하세요.', '알려 줄 내용: 응시 날짜, 교시, 모집 과정, 생년월일, 학년, 학교, 학생 이름'])
+      + '<h3>응시 전에 확인하세요</h3>' + list(['대상 학년은 2026년 학년 기준입니다. 대상이 아니면 시험이 무효가 됩니다.', '같은 종류의 편입 시험은 모든 지점을 통틀어 한 번만 볼 수 있습니다.', '재원생과 퇴원 후 6개월이 지나지 않은 학생은 응시할 수 없습니다.', '6개월이 지났어도 이미 배운 과정으로는 입학·편입할 수 없습니다.', '시험을 본 뒤에는 수강 지점을 바꿀 수 없습니다.', '빈자리를 채우는 시험이라 모집 인원이 정해지지 않을 수 있습니다.', '시험 날짜가 여럿이면 먼저 본 학생이 반 배정에서 앞섭니다. 같은 날은 순서를 따지지 않습니다.', '수업 시작일은 수강 요일에 따라 다를 수 있습니다.'])
+      + '<h3>고등과정 시작반 일정 (2027년)</h3><table><thead><tr><th>대상</th><th>과정</th><th>시험일</th><th>수업 시작</th></tr></thead><tbody>'
+      + rows.map(r => '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>').join('')
+      + '</tbody></table><p>대상 학년은 2026년 학년입니다. 지점에 따라 3월 실력정석처럼 일정이 더 있을 수 있습니다.</p></details></section>';
+  }
   function home() {
     main.innerHTML = `<section class="hero"><div class="wrap"><div class="txt"><p class="kick">생각하는 황소 고등 선발 대비</p><h1>중등 누적 범위를 <br>실전으로 점검합니다</h1><p class="say">모의고사 다섯 회입니다. 시험지를 인쇄해 110분 동안 풀고, 해설을 보며 O·X로 채점해 주세요.</p><button class="btn main" id="pick">회차 고르기</button></div><div class="stage"><img src="../assets/hello.webp?v=2" width="512" height="512" alt="지필드 영재교육 선생님"></div></div></section>
 <section class="block" id="rounds"><h2>모의고사</h2><div class="tabs" role="group" aria-label="회차 선택">${ROUNDS.map(x => `<button class="btn" data-tab="${x.id}" aria-pressed="${x.id === current}">${x.tab}</button>`).join('')}</div><div id="card"></div></section>
-<section class="block"><h2>이렇게 공부합니다</h2><ol class="manage"><li><b>시험</b><span>시험지를 인쇄해 40문항을 110분에 맞춰 풉니다.</span></li><li><b>채점</b><span>정답·해설을 보며 문항마다 O 또는 X를 표시합니다.</span></li><li><b>복습</b><span>보완할 단원을 확인하고 틀린 번호의 해설 쪽을 다시 봅니다. 1회는 힌트·판서·유사문제로 다시 풉니다.</span></li></ol></section>`;
+<section class="block"><h2>이렇게 공부합니다</h2><ol class="manage"><li><b>시험</b><span>시험지를 인쇄해 40문항을 110분에 맞춰 풉니다.</span></li><li><b>채점</b><span>정답·해설을 보며 문항마다 O 또는 X를 표시합니다.</span></li><li><b>복습</b><span>보완할 단원을 확인하고 틀린 번호의 해설 쪽을 다시 봅니다. 1회는 힌트·판서·유사문제로 다시 풉니다.</span></li></ol></section>
+${admitGuide()}`;
     main.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => choose(b.dataset.tab); });
     document.getElementById('pick').onclick = () => document.getElementById('rounds').scrollIntoView({ block: 'start' });
     choose(current);

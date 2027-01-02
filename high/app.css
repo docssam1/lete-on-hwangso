@@ -110,3 +110,8 @@ body>*:not(#print){display:none!important}#print{display:block}
 #print .wm span{font-size:13pt;opacity:.07}
 #print .hint{padding:20mm;font-size:14pt}
 }
+
+/* 고등과정 입정 안내 */
+.admit{background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px 22px}.admit>summary{cursor:pointer;font-size:19px;font-weight:700;color:var(--blue);padding:14px 0;min-height:44px}
+.admit p,.admit li{line-height:1.7;word-break:keep-all}.admit ul{margin:0;padding-left:18px;list-style:disc}.admit h3{font-size:16px;margin:20px 0 6px}
+.admit table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(12px,3.3vw,15px);word-break:keep-all}.admit td,.admit th{vertical-align:top;padding:8px 4px;border-bottom:1px solid var(--line)}
