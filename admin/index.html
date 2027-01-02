@@ -77,6 +77,7 @@ button.stop{color:var(--red);min-height:36px;padding:4px 10px;font-size:14px}
     <label class="ck"><input type="checkbox" name="loCourse" value="t42i"> 4-2 편입 일품 선발</label>
     <label class="ck"><input type="checkbox" name="loCourse" value="t42s"> 4-2 편입 실력 이상</label>
     <label class="ck"><input type="checkbox" name="loCourse" value="t51i"> 5-1 편입 일품 선발</label>
+    <label class="ck"><input type="checkbox" name="loCourse" value="t51s"> 5-1 편입 실력 이상</label>
     <label class="ck"><input type="checkbox" name="loCourse" value="t52i"> 5-2 편입 일품 선발</label>
     <label class="ck"><input type="checkbox" name="loCourse" value="t61i"> 6-1 편입 일품 선발</label>
     <label class="ck"><input type="checkbox" name="loCourse" value="adv"> 어드바이저</label></div>
@@ -192,7 +193,7 @@ $('rows').onclick=async e=>{const b=e.target.closest('button.stop');if(!b)return
 $('until').value=new Date(Date.now()+30*86400000).toISOString().slice(0,10)
 if(midToken)loadMid().then(render).catch(()=>{midToken='';store.removeItem('hsm-session-token-v2')})
 const lo=(fn,body={})=>call(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:HIGH_KEY,Authorization:'Bearer '+staff,'Content-Type':'application/json'},body:JSON.stringify(body)})
-const LO_NAME={elem:'초등 선발',mid:'중등 선발',high:'고등 선발',t42i:'4-2 편입 일품 선발',t42s:'4-2 편입 실력 이상',t51i:'5-1 편입 일품 선발',t52i:'5-2 편입 일품 선발',t61i:'6-1 편입 일품 선발',adv:'어드바이저'}
+const LO_NAME={elem:'초등 선발',mid:'중등 선발',high:'고등 선발',t42i:'4-2 편입 일품 선발',t42s:'4-2 편입 실력 이상',t51i:'5-1 편입 일품 선발',t51s:'5-1 편입 실력 이상',t52i:'5-2 편입 일품 선발',t61i:'6-1 편입 일품 선발',adv:'어드바이저'}
 async function loadLo(){
   const list=await lo('lo_admin_list')
   if(!list)throw new Error('이 계정은 초등·편입 승인 관리자가 아닙니다.')

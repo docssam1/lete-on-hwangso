@@ -2,9 +2,10 @@
 const app=document.querySelector('#app')
 const sheet=document.querySelector('#print')
 const printFonts=Promise.allSettled([document.fonts.load('400 10.5pt ExamSerif','가'),document.fonts.load('600 11pt P','가')])
-const names=['4-2 일품 선발','4-2 실력 이상','5-1 일품 선발','5-2 일품 선발','6-1 일품 선발']
-const codes=['t42i','t42s','t51i','t52i','t61i']
-const startGrade=()=>course<2?'4-2':ranges[course-1][0]
+const names=['4-2 일품 선발','4-2 실력 이상','5-1 일품 선발','5-2 일품 선발','6-1 일품 선발','5-1 실력 이상']
+const codes=['t42i','t42s','t51i','t52i','t61i','t51s']
+const advanced=()=>codes[course]==='t51s'
+const startGrade=()=>advanced()?'5-1':course<2?'4-2':ranges[course-1][0]
 const newCourse=()=>course>=2
 const rounds=['1회','2회','3회','4회','최종회']
 const areas=['수와 연산','수와 연산','도형과 측정','도형과 측정','자료와 가능성','변화와 관계']
@@ -14,10 +15,10 @@ const ranges=[
  ['5-2','5-1','5-1'],
  ['6-1','5-2','5-1~5-2']
 ]
-const scope=()=>'초'+(newCourse()?ranges[course-1][1]:ranges[0][course+1])+' · 한 학기'
+const scope=()=>advanced()?'초4-1~4-2 · 두 학기':'초'+(newCourse()?ranges[course-1][1]:ranges[0][course+1])+' · 한 학기'
 const cutSource='https://academy.prompie.com/academies/detail/mzgu8sz/생각하는황소학원/'
-const units=()=>[...new Set(list().map(q=>q.unit))]
-const areaFor=unit=>/삼각형|사각형|다각형|대칭|직육면체/.test(unit)?'도형과 측정':/그래프|평균|가능성/.test(unit)?'자료와 가능성':/규칙|대응/.test(unit)?'변화와 관계':'수와 연산'
+const units=()=>[...new Set(list().map(q=>q.unit))].sort((a,b)=>advanced()?list().find(q=>q.unit===a).grade.localeCompare(list().find(q=>q.unit===b).grade):0)
+const areaFor=unit=>/삼각형|사각형|다각형|대칭|직육면체|각도|평면도형/.test(unit)?'도형과 측정':/그래프|평균|가능성/.test(unit)?'자료와 가능성':/규칙|대응/.test(unit)?'변화와 관계':'수와 연산'
 let key,student
 let saved={},previousExams={}
 let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=3,finish=false
@@ -134,7 +135,7 @@ function courseDetails(){
  const previous=newCourse()?null:previousExams[originalRecord()]?.at(-1)
  const versionLink=newCourse()?'':prior?button('version','새 시험으로'):saved[originalRecord()]?.length?button('version','이전 시험·기록 보기'):''
  const oldResult=previous?'<p>이전 20문항 기록 · '+(20-previous.length)+'개 정답'+(previous.length?' · 오답 '+previous.map(i=>i+1+'번').join(', '):'')+'</p>':''
- return '<div class="tabs">'+names.map((n,i)=>button('course',allowed(i)?n:n+' · 승인 필요',i===course?'active':allowed(i)?'':'locked',i)).join('')+'</div>'+
+ return '<div class="tabs course-tabs">'+names.map((n,i)=>button('course',allowed(i)?n:n+' · 승인 필요',i===course?'active':allowed(i)?'':'locked',i)).join('')+'</div>'+
  '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':'',i)).join('')+'</nav>'+
  '<section class="paper"><div class="row"><div><small>'+names[course]+'</small><h2>'+rounds[round]+(prior?' 이전 시험':' 모의고사')+'</h2></div><strong>'+(last()?score(last())+'점':'100점 만점')+'</strong></div>'+
  '<p>'+scope()+' · 110분 · '+list().length+'문항 · 문항당 '+points+'점'+(last()?' · '+(list().length-last().length)+'개 정답':'')+'</p>'+oldResult+
@@ -149,7 +150,21 @@ let answerMode=false,answers=[]
 function normalizedAnswer(value){
  return String(value).normalize('NFKC').trim().replace(/\s/g,'').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').replace(/도$/,'°').replace(/−/g,'-')
 }
+function matchAdvanced(input,answer){
+ const parse=value=>String(value).normalize('NFKC').replace(/<span class="math-fraction"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,' $1/$2')
+  .replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').replace(/(\d+)\s*와\s*/g,'$1,').replace(/도/g,'°')
+  .replace(/(몫|나머지|번째|개|장|권|원|칸|명|상자|cm|m|L|°|번)/gi,'').trim()
+ const parts=v=>parse(v).split(/\s*[,，]\s*/).map(s=>s.trim())
+ const numeric=s=>{
+  const f=s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/)
+  if(f&&Number(f[3]))return Number(f[1]||0)+Number(f[2])/Number(f[3])
+  return /^\d+(?:\.\d+)?$/.test(s)?Number(s):NaN
+ }
+ const a=parts(input),b=parts(answer)
+ return a.length===b.length&&a.every((s,i)=>s!==''&&(s===b[i]||Math.abs(numeric(s)-numeric(b[i]))<1e-9))
+}
 function matchesAnswer(input,answer){
+ if(advanced())return matchAdvanced(input,answer)
  const a=normalizedAnswer(input),b=normalizedAnswer(answer)
  if(!a)return false
  if(a===b)return true
@@ -162,7 +177,7 @@ function matchesAnswer(input,answer){
 function grade(){
  const fields=all().map(i=>'<label class="answer-input">'+(i+1)+'번<input aria-label="'+(i+1)+'번 답" autocomplete="off" maxlength="80" value=""></label>').join('')
  return '<section class="paper"><small>'+title()+'</small><h1>채점·진단</h1><div class="tabs">'+button('inputMode','답 입력',answerMode?'active':'')+button('markMode','오답 번호 선택',answerMode?'':'active')+'</div>'+
- (answerMode?'<p>답을 입력하세요. 빈칸은 오답으로 처리합니다. 채점 전에 틀린 번호를 확인하고 수정할 수 있어요.</p><div class="answer-fields">'+fields+'</div>':
+ (answerMode?'<p>답을 입력하세요. 빈칸은 오답으로 처리합니다. 채점 전에 틀린 번호를 확인하고 수정할 수 있어요.</p>'+(advanced()?'<p>분수는 3/5, 대분수는 1 3/5로 쓰세요. 답이 여러 개면 쉼표로 구분하세요.</p>':'')+'<div class="answer-fields">'+fields+'</div>':
  '<p>틀린 번호만 선택하세요. 한 문제에 '+points+'점이에요.</p>'+[all().slice(0,20),all().slice(20)].map(ids=>'<div class="group"><b>'+(ids[0]+1)+'~'+(ids.at(-1)+1)+'번</b>'+nums(ids,'mark')+'</div>').join(''))+
  '<div class="row footer">'+(answerMode?button('check','오답 확인')+button('autoGrade','채점·유사문제 보기','primary'):button('clear','선택 지우기')+button('save',wrong.length?'오답 '+wrong.length+'개로 채점':'모두 맞았어요','primary'))+'</div><p class="notice" role="status"></p></section>'
 }
@@ -189,14 +204,14 @@ function diagnosis(misses,printing=false){
  const groups=units().map((unit,i)=>{
   const ids=all().filter(n=>list()[n].unit===unit)
   const errors=ids.filter(n=>misses.includes(n))
-  return {unit,area:newCourse()?areaFor(unit):areas[i],errors,count:ids.length,rate:Math.round((ids.length-errors.length)*100/ids.length)}
+  return {unit,grade:list()[ids[0]].grade,area:newCourse()?areaFor(unit):areas[i],errors,count:ids.length,rate:Math.round((ids.length-errors.length)*100/ids.length)}
  })
  const priority=groups.filter(g=>g.errors.length).sort((a,b)=>a.rate-b.rate||b.errors.length-a.errors.length)
  const tips=['만·억·조를 네 자리씩 끊어 쓰고, 같은 단위끼리 비교해 보세요.','몫에 나누는 수를 곱하고 나머지를 더해 처음 수를 확인하세요.','그림에서 알고 있는 각을 먼저 표시하고 직각과 평각을 찾아보세요.','모눈의 한 칸을 골라 움직이기 전과 후의 자리를 짚어 보세요.','눈금 한 칸이 얼마인지 구한 뒤 막대마다 값을 적어 보세요.','처음 세 항을 적고 무엇이 반복되거나 얼마나 커지는지 살펴보세요.']
  const first=priority[0]
  const focus=repeat[0]??first?.errors[0]
  const task=first?list()[focus].name:''
- const strategy=newCourse()?'문제의 조건을 표시한 뒤 풀이를 한 단계씩 따라가 보세요.':/겹치|이어 붙인 길이/.test(task)&&task.includes('길이')?'띠의 수와 겹치는 곳의 수를 따로 세어 보세요.':/휴식/.test(task)?'마지막 바퀴를 끝낸 뒤에도 쉬는지 확인하세요.':/나머지|몫|나누어/.test(task)?tips[1]:/가격|입장권|요금|거스름돈/.test(task)?'처음 낸 돈과 실제로 쓴 돈을 구분하고 물건별 금액을 적어 보세요.':/등분|각도기|평각|삼각형/.test(task)?'아는 각을 표시하고 구하려는 각과 합이 얼마인지 찾아보세요.':/막대|눈금/.test(task)?tips[4]:/회전|뒤집기|밀기/.test(task)?tips[3]:/규칙|배열/.test(task)?tips[5]:first?tips[units.indexOf(list()[focus].unit)]:''
+ const strategy=advanced()&&first?list()[focus].tip:newCourse()?'문제의 조건을 표시한 뒤 풀이를 한 단계씩 따라가 보세요.':/겹치|이어 붙인 길이/.test(task)&&task.includes('길이')?'띠의 수와 겹치는 곳의 수를 따로 세어 보세요.':/휴식/.test(task)?'마지막 바퀴를 끝낸 뒤에도 쉬는지 확인하세요.':/나머지|몫|나누어/.test(task)?tips[1]:/가격|입장권|요금|거스름돈/.test(task)?'처음 낸 돈과 실제로 쓴 돈을 구분하고 물건별 금액을 적어 보세요.':/등분|각도기|평각|삼각형/.test(task)?'아는 각을 표시하고 구하려는 각과 합이 얼마인지 찾아보세요.':/막대|눈금/.test(task)?tips[4]:/회전|뒤집기|밀기/.test(task)?tips[3]:/규칙|배열/.test(task)?tips[5]:first?tips[units.indexOf(list()[focus].unit)]:''
  const advice=first?'먼저 '+(focus+1)+'번 ‘'+list()[focus].name+'’을 다시 풀어 보세요. '+strategy:'모든 문항을 맞혔어요. 다음 회차에서는 풀이 시간을 기록해 보세요.'
  const old=previous?'지난 채점보다 '+(total===score(previous)?'같은 점수':Math.abs(total-score(previous))+'점 '+(total>score(previous)?'상승':'하락'))+' · 다시 틀린 문제 '+(repeat.length?repeat.map(i=>i+1+'번').join(', '):'없음'):''
  const guide=course===1?'<div class="cut"><b>4-2 편입 합격 기준</b> '+(printing?'':'<a href="'+cutSource+'" target="_blank" rel="noopener">공지 보기 ↗</a>')+
@@ -204,10 +219,10 @@ function diagnosis(misses,printing=false){
  const report='<section class="diagnosis report"><h2>'+startGrade()+' 편입 학습 진단</h2><p>'+title()+' · '+scope()+' · '+list().length+'문항</p>'+
   '<div class="summary"><strong>'+total+'점</strong><span>정답 '+(list().length-misses.length)+'개</span><span>오답 '+misses.length+'개</span></div>'+
   guide+'<h3>회차별 점수</h3>'+progress()+(old?'<p>'+old+'</p>':'')+
-  '<h3>단원별 정답률</h3>'+groups.map(g=>'<div class="rate"><b>'+g.unit+'</b><meter min="0" max="100" value="'+g.rate+'"></meter><span>'+g.rate+'%</span><span>'+(g.count-g.errors.length)+' / '+g.count+'</span></div>').join('')+
+  '<h3>단원별 정답률</h3>'+groups.map(g=>'<div class="rate"><b>'+(g.grade?g.grade+' ':'')+g.unit+'</b><meter min="0" max="100" value="'+g.rate+'"></meter><span>'+g.rate+'%</span><span>'+(g.count-g.errors.length)+' / '+g.count+'</span></div>').join('')+
   '<h3>복습 순서</h3><p>'+advice+'</p>'+(first?'<p>오답률이 높은 단원부터 '+priority.map(g=>g.unit).join(' → ')+'</p>':'')+'</section>'
- const rows=priority.flatMap(g=>g.errors.map(i=>'<div class="error-row"><span>'+(printing?(i+1)+'번':button('review',(i+1)+'번','',i))+'</span><span>'+g.area+' · '+g.unit+'</span><span>'+list()[i].name+(repeat.includes(i)?' · 재오답':'')+'</span></div>'))
- const section=items=>'<section class="diagnosis errors"><h3>오답 유형 · 초4-1</h3>'+items.join('')+'</section>'
+ const rows=priority.flatMap(g=>g.errors.map(i=>'<div class="error-row"><span>'+(printing?(i+1)+'번':button('review',(i+1)+'번','',i))+'</span><span>'+(g.grade?'초'+g.grade+' · ':'')+g.area+' · '+g.unit+'</span><span>'+list()[i].name+(repeat.includes(i)?' · 재오답':'')+'</span></div>'))
+ const section=items=>'<section class="diagnosis errors"><h3>오답 유형 · '+scope()+'</h3>'+items.join('')+'</section>'
  if(!printing)return report+(rows.length?section(rows):'')
  const pages=[report]
  for(let i=0;i<rows.length;i+=20)pages.push(section(rows.slice(i,i+20)))
@@ -243,7 +258,7 @@ function study(){
  return '<div class="row head"><div><small>'+title()+'</small><h2>학습 도우미</h2></div>'+button(last()?'result':'home',last()?'진단 보기':'시험지로')+'</div>'+
  '<div class="desk"><aside><div class="tabs">'+button('all','전체',onlyWrong?'':'active')+button('wrong','오답만',onlyWrong?'active':'')+'</div>'+
  '<details class="numbers" open><summary>문항 선택 · '+(number+1)+'번</summary>'+nums(ids,'number')+'</details><p class="notice" role="status"></p></aside>'+
- '<article class="paper"><small>'+t.unit+' · '+(number+1)+'번'+(recent?' · 오답':'')+'</small><h2>'+t.name+'</h2><div class="tabs">'+t.variants.map((v,i)=>button('variant',i?'유사 '+i:'시험 문제',i===variant?'active':'',i)).join('')+'</div>'+
+ '<article class="paper"><small>'+(t.grade?'초'+t.grade+' · ':'')+t.unit+' · '+(number+1)+'번'+(recent?' · 오답':'')+'</small><h2>'+t.name+'</h2><div class="tabs">'+t.variants.map((v,i)=>button('variant',i?'유사 '+i:'시험 문제',i===variant?'active':'',i)).join('')+'</div>'+
  '<div class="question"><div class="problem-text">'+frac(v.p)+'</div>'+handwriting(v,step)+'</div>'+
  '<div class="controls"><div class="playback">'+button('playBoard',step===v.steps.length?'↻ 다시 재생':'▷ 손글씨 풀이','primary')+'<span aria-live="polite">'+heading+' · '+step+' / '+v.steps.length+' 단계</span></div>'+
  '<div class="tools">'+button('prevStep','이전 단계')+button('nextStep','다음 단계')+button('show','풀이 전체')+button('hide','풀이 가리기')+'</div></div>'+
@@ -320,8 +335,56 @@ function draw(){
   disable('prev',number===ids[0]);disable('next',number===ids.at(-1))
   disable('prevStep',!step);disable('nextStep',step===v.steps.length)
   if(step&&!newCourse())annotate(v)
+  if(step&&advanced())markSolution(v)
   if(matchMedia('(max-width:780px)').matches)app.querySelector('.numbers').open=false
   inkTools.mount(app.querySelector('.problem-text'),record()+':'+number+':'+variant,'svg,img')
+ }
+}
+function markSolution(v){
+ const svg=app.querySelector('.problem-text svg')
+ if(!svg)return
+ const labels=[...svg.querySelectorAll('text')]
+ const [, ,width,height]=svg.getAttribute('viewBox').split(' ').map(Number)
+ const ink=(x,y,value)=>{
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text')
+  t.setAttribute('x',x)
+  t.setAttribute('y',y)
+  t.setAttribute('text-anchor','middle')
+  t.setAttribute('style','font:18px Hand,sans-serif;fill:#145aaf;stroke:none')
+  t.textContent=value
+  svg.append(t)
+ }
+ if(labels.some(t=>t.textContent==='㉠')&&step===v.steps.length){
+  const t=labels.find(t=>t.textContent==='㉠')
+  t.setAttribute('style','font:18px Hand,sans-serif;fill:#145aaf;stroke:none')
+  t.textContent=v.a
+ }else if(labels.some(t=>t.textContent==='A')){
+  const c=labels.find(t=>t.textContent==='C')
+  ink(Number(c.getAttribute('x'))-20,74,(180-Number(labels.at(-1).textContent.slice(0,-1)))+'°')
+  if(step===v.steps.length)ink(104,53,v.a)
+ }else if(svg.querySelector('circle')||labels.some(t=>t.textContent==='가')){
+  const ticks=labels.filter(t=>/^[0-9]+$/.test(t.textContent))
+  const unit=Number(ticks[1].textContent)/(Number(ticks[0].getAttribute('y'))-Number(ticks[1].getAttribute('y')))
+  const nodes=svg.querySelectorAll('circle,rect')
+  nodes.forEach((el,j)=>{
+   const dot=el.tagName==='circle'
+   const x=Number(el.getAttribute(dot?'cx':'x'))+(dot?0:12)
+   const y=Number(el.getAttribute(dot?'cy':'y'))
+   const value=Math.round((Number(ticks[0].getAttribute('y'))-y)*unit)
+   if(step===v.steps.length||j<step+1)ink(x,Math.max(15,y-8),value)
+  })
+ }else if(svg.querySelector('polygon')){
+  const points=svg.querySelector('polygon').getAttribute('points').split(' ')
+  points.forEach((pt,i)=>{
+   const [x,y]=pt.split(',').map(Number)
+   ink(85+(x-85)*1.13,90+(y-85)*1.13,i+1)
+  })
+ }else if(svg.querySelectorAll('path').length>6&&!svg.querySelector('rect')){
+  const lines=[...svg.querySelectorAll('path')].slice(1)
+  lines.slice(1).forEach((el,i)=>ink(22+(i+.5)*180/(lines.length-1),124,i+1))
+ }else if(svg.querySelector('rect')&&width===156){
+  const cells=svg.querySelectorAll('rect')
+  cells.forEach((el,i)=>ink(Number(el.getAttribute('x'))+11,Number(el.getAttribute('y'))+17,i+1))
  }
 }
 // 풀이에 등장한 모눈과 막대만 원래 그림 위에 표시한다.
