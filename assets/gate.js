@@ -119,7 +119,13 @@
     }
   }
 
-  root.LO_GATE = { studentName: () => name, has: c => mine.indexOf(c) >= 0, ready: fn => { open ? fn() : waiting.push(fn) } }
+  async function courseKey(course) {
+    if (!open || !mine.includes(course)) throw Error('course')
+    const result = await rpc('lo_course_key', { p_token: read(), p_course: course })
+    if (!result.ok || !result.key) throw Error('course')
+    return result.key
+  }
+  root.LO_GATE = { courseKey, studentName: () => name, has: c => mine.indexOf(c) >= 0, ready: fn => { open ? fn() : waiting.push(fn) } }
   // 자료가 큰 페이지도 입장 화면은 바로 띄운다(문서를 다 읽기를 기다리지 않는다).
   check()
 })(window)

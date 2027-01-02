@@ -2,7 +2,10 @@
 const app=document.querySelector('#app')
 const sheet=document.querySelector('#print')
 const printFonts=Promise.allSettled([document.fonts.load('400 10.5pt ExamSerif','가'),document.fonts.load('600 11pt P','가')])
-const names=['일품 선발','실력 이상']
+const names=['4-2 일품 선발','4-2 실력 이상','5-1 일품 선발','5-2 일품 선발','6-1 일품 선발']
+const codes=['t42i','t42s','t51i','t52i','t61i']
+const startGrade=()=>course<2?'4-2':ranges[course-1][0]
+const newCourse=()=>course>=2
 const rounds=['1회','2회','3회','4회','최종회']
 const areas=['수와 연산','수와 연산','도형과 측정','도형과 측정','자료와 가능성','변화와 관계']
 const ranges=[
@@ -11,14 +14,15 @@ const ranges=[
  ['5-2','5-1','5-1'],
  ['6-1','5-2','5-1~5-2']
 ]
-const scope=()=>'초'+ranges[0][course+1]+' · 한 학기'
+const scope=()=>'초'+(newCourse()?ranges[course-1][1]:ranges[0][course+1])+' · 한 학기'
 const cutSource='https://academy.prompie.com/academies/detail/mzgu8sz/생각하는황소학원/'
-const units=[...new Set(courses[0].map(q=>q.unit))]
+const units=()=>[...new Set(list().map(q=>q.unit))]
+const areaFor=unit=>/삼각형|사각형|다각형|대칭|직육면체/.test(unit)?'도형과 측정':/그래프|평균|가능성/.test(unit)?'자료와 가능성':/규칙|대응/.test(unit)?'변화와 관계':'수와 연산'
 let key,student
 let saved={},previousExams={}
 let course=0,round=0,view='home',wrong=[],number=0,variant=0,step=0,onlyWrong=false,amount=3,finish=false
 // 두 상품(일품 선발, 실력 이상)은 따로 승인받는다. 순서는 names 와 같다.
-const allowed=c=>window.LO_GATE.has(['t42i','t42s'][c])
+const allowed=c=>window.LO_GATE.has(codes[c])
 const originalExams=courses.map((first,c)=>[first,...extraRounds[c]].map((set,r)=>set.concat(additions[c][r])))
 const exams=originalExams.map((sets,c)=>sets.map((set,r)=>set.map((q,i)=>{
  const additional=r===0&&extraPractice[c][i+1]
@@ -30,7 +34,7 @@ const list=()=>(prior?originalExams:exams)[course][round]
 const points=2.5
 const score=misses=>(list().length-misses.length)*points
 const title=()=>names[course]+' · '+rounds[round]+(prior?' · 이전 시험':'')
-const originalRecord=()=>round===0?course:course+'-'+round
+const originalRecord=()=>newCourse()?codes[course]+'-'+round:round===0?course:course+'-'+round
 const record=()=>prior?originalRecord():'rev2-'+originalRecord()
 const historyOf=()=>saved[record()]||[]
 const last=()=>historyOf().at(-1)
@@ -92,7 +96,7 @@ function play(){
  }).catch(error=>{v.pause();failed(error)})
 }
 function home(){
- return '<section class="hero"><div><h1>4-2 편입 모의고사</h1><p>응시할 과정을 골라 주세요.</p></div>'+avatar(false)+'</section><div id="courses">'+courseDetails()+'</div>'
+ return '<section class="hero"><div><h1>편입 모의고사</h1><p>응시할 과정을 골라 주세요.</p></div>'+avatar(false)+'</section><div id="courses">'+courseDetails()+'</div>'
 }
 function admissionGuide(){
  const table=(head,rows)=>'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+r.slice(1).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
@@ -127,8 +131,8 @@ function rangeGuide(){
  '</tbody></table></details>'+admissionGuide()
 }
 function courseDetails(){
- const previous=previousExams[originalRecord()]?.at(-1)
- const versionLink=prior?button('version','새 시험으로'):saved[originalRecord()]?.length?button('version','이전 시험·기록 보기'):''
+ const previous=newCourse()?null:previousExams[originalRecord()]?.at(-1)
+ const versionLink=newCourse()?'':prior?button('version','새 시험으로'):saved[originalRecord()]?.length?button('version','이전 시험·기록 보기'):''
  const oldResult=previous?'<p>이전 20문항 기록 · '+(20-previous.length)+'개 정답'+(previous.length?' · 오답 '+previous.map(i=>i+1+'번').join(', '):'')+'</p>':''
  return '<div class="tabs">'+names.map((n,i)=>button('course',allowed(i)?n:n+' · 승인 필요',i===course?'active':allowed(i)?'':'locked',i)).join('')+'</div>'+
  '<nav class="tabs rounds" aria-label="회차 선택">'+rounds.map((r,i)=>button('round',r,i===round?'active':'',i)).join('')+'</nav>'+
@@ -164,7 +168,7 @@ function grade(){
 }
 function progress(){
  const pointsByRound=rounds.map((_,r)=>{
-  const id=r===0?course:course+'-'+r
+  const id=newCourse()?codes[course]+'-'+r:r===0?course:course+'-'+r
   const result=saved[prior?id:'rev2-'+id]?.at(-1)
   return result?score(result):null
  })
@@ -182,22 +186,22 @@ function diagnosis(misses,printing=false){
  const history=historyOf(),previous=history.at(-2)
  const repeat=misses.filter(i=>previous?.includes(i))
  const total=score(misses)
- const groups=units.map((unit,i)=>{
+ const groups=units().map((unit,i)=>{
   const ids=all().filter(n=>list()[n].unit===unit)
   const errors=ids.filter(n=>misses.includes(n))
-  return {unit,area:areas[i],errors,count:ids.length,rate:Math.round((ids.length-errors.length)*100/ids.length)}
+  return {unit,area:newCourse()?areaFor(unit):areas[i],errors,count:ids.length,rate:Math.round((ids.length-errors.length)*100/ids.length)}
  })
  const priority=groups.filter(g=>g.errors.length).sort((a,b)=>a.rate-b.rate||b.errors.length-a.errors.length)
  const tips=['만·억·조를 네 자리씩 끊어 쓰고, 같은 단위끼리 비교해 보세요.','몫에 나누는 수를 곱하고 나머지를 더해 처음 수를 확인하세요.','그림에서 알고 있는 각을 먼저 표시하고 직각과 평각을 찾아보세요.','모눈의 한 칸을 골라 움직이기 전과 후의 자리를 짚어 보세요.','눈금 한 칸이 얼마인지 구한 뒤 막대마다 값을 적어 보세요.','처음 세 항을 적고 무엇이 반복되거나 얼마나 커지는지 살펴보세요.']
  const first=priority[0]
  const focus=repeat[0]??first?.errors[0]
  const task=first?list()[focus].name:''
- const strategy= /겹치|이어 붙인 길이/.test(task)&&task.includes('길이')?'띠의 수와 겹치는 곳의 수를 따로 세어 보세요.':/휴식/.test(task)?'마지막 바퀴를 끝낸 뒤에도 쉬는지 확인하세요.':/나머지|몫|나누어/.test(task)?tips[1]:/가격|입장권|요금|거스름돈/.test(task)?'처음 낸 돈과 실제로 쓴 돈을 구분하고 물건별 금액을 적어 보세요.':/등분|각도기|평각|삼각형/.test(task)?'아는 각을 표시하고 구하려는 각과 합이 얼마인지 찾아보세요.':/막대|눈금/.test(task)?tips[4]:/회전|뒤집기|밀기/.test(task)?tips[3]:/규칙|배열/.test(task)?tips[5]:first?tips[units.indexOf(list()[focus].unit)]:''
+ const strategy=newCourse()?'문제의 조건을 표시한 뒤 풀이를 한 단계씩 따라가 보세요.':/겹치|이어 붙인 길이/.test(task)&&task.includes('길이')?'띠의 수와 겹치는 곳의 수를 따로 세어 보세요.':/휴식/.test(task)?'마지막 바퀴를 끝낸 뒤에도 쉬는지 확인하세요.':/나머지|몫|나누어/.test(task)?tips[1]:/가격|입장권|요금|거스름돈/.test(task)?'처음 낸 돈과 실제로 쓴 돈을 구분하고 물건별 금액을 적어 보세요.':/등분|각도기|평각|삼각형/.test(task)?'아는 각을 표시하고 구하려는 각과 합이 얼마인지 찾아보세요.':/막대|눈금/.test(task)?tips[4]:/회전|뒤집기|밀기/.test(task)?tips[3]:/규칙|배열/.test(task)?tips[5]:first?tips[units.indexOf(list()[focus].unit)]:''
  const advice=first?'먼저 '+(focus+1)+'번 ‘'+list()[focus].name+'’을 다시 풀어 보세요. '+strategy:'모든 문항을 맞혔어요. 다음 회차에서는 풀이 시간을 기록해 보세요.'
  const old=previous?'지난 채점보다 '+(total===score(previous)?'같은 점수':Math.abs(total-score(previous))+'점 '+(total>score(previous)?'상승':'하락'))+' · 다시 틀린 문제 '+(repeat.length?repeat.map(i=>i+1+'번').join(', '):'없음'):''
  const guide=course===1?'<div class="cut"><b>4-2 편입 합격 기준</b> '+(printing?'':'<a href="'+cutSource+'" target="_blank" rel="noopener">공지 보기 ↗</a>')+
   [['실력',50],['심화',70]].map(([name,cut])=>'<div><b>'+name+' '+cut+'점</b><span>'+(total>=cut?'기준 도달':(cut-total)+'점 부족 · '+(cut-total)/points+'문제 더 맞히기')+'</span></div>').join('')+'</div>':''
- const report='<section class="diagnosis report"><h2>4-2 편입 학습 진단</h2><p>'+title()+' · '+scope()+' · '+list().length+'문항</p>'+
+ const report='<section class="diagnosis report"><h2>'+startGrade()+' 편입 학습 진단</h2><p>'+title()+' · '+scope()+' · '+list().length+'문항</p>'+
   '<div class="summary"><strong>'+total+'점</strong><span>정답 '+(list().length-misses.length)+'개</span><span>오답 '+misses.length+'개</span></div>'+
   guide+'<h3>회차별 점수</h3>'+progress()+(old?'<p>'+old+'</p>':'')+
   '<h3>단원별 정답률</h3>'+groups.map(g=>'<div class="rate"><b>'+g.unit+'</b><meter min="0" max="100" value="'+g.rate+'"></meter><span>'+g.rate+'%</span><span>'+(g.count-g.errors.length)+' / '+g.count+'</span></div>').join('')+
@@ -207,7 +211,7 @@ function diagnosis(misses,printing=false){
  if(!printing)return report+(rows.length?section(rows):'')
  const pages=[report]
  for(let i=0;i<rows.length;i+=20)pages.push(section(rows.slice(i,i+20)))
- return pages.map((body,i)=>'<section class="page diagnostic-page"><header><b>황소 4-2 · '+title()+'</b><span>'+(i+1)+' / '+pages.length+'</span></header>'+body+'</section>').join('')
+ return pages.map((body,i)=>'<section class="page diagnostic-page"><header><b>황소 · '+title()+'</b><span>'+(i+1)+' / '+pages.length+'</span></header>'+body+'</section>').join('')
 }
 
 function similar(misses){
@@ -222,7 +226,7 @@ function result(){
  const misses=last()
  picked=new Set(misses)
  printMode='both'
- amount=3
+ amount=newCourse()?1:3
  return '<section class="paper"><div class="row"><h1>채점 결과</h1>'+(finish?avatar(true):'')+'</div>'+
  '<div class="actions">'+(misses.length?button('bundle','진단지·오답·유사문제 인쇄','primary')+button('review','오답 풀이 보기','',misses[0])+button('wrongPrint','오답 골라 인쇄'):button('study','학습 도우미'))+button('diagnosis','진단지 인쇄')+'</div>'+
  diagnosis(misses)+
@@ -256,7 +260,7 @@ function say(part,done){
 }
 function sayStep(){
  const v=list()[number].variants[variant]
- if(variant||!step)return
+ if(newCourse()||variant||!step)return
  say(step,step===v.steps.length?()=>say('a'):null)
 }
 function stopBoard(){
@@ -286,7 +290,7 @@ function playBoard(){
   app.querySelector('[data-act="playBoard"]').textContent='Ⅱ 일시정지'
   line.scrollIntoView({block:'nearest'})
   const duration=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(3200,Math.max(900,line.textContent.length*65))
-  const now={line:line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration, easing:'linear'}),drawn:false,spoken:!!variant,paused:false}
+  const now={line:line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration, easing:'linear'}),drawn:false,spoken:newCourse()||!!variant,paused:false}
   now.advance=()=>{
    if(writing!==now||now.paused||!now.drawn||!now.spoken)return
    writing=null
@@ -294,11 +298,11 @@ function playBoard(){
    answer.hidden=false
    answer.scrollIntoView({block:'nearest'})
    app.querySelector('[data-act="playBoard"]').textContent='↻ 다시 재생'
-   if(!variant)say('a')
+   if(!newCourse()&&!variant)say('a')
   }
   writing=now
   now.line.onfinish=()=>{now.drawn=true;now.advance()}
-  if(!variant)say(step,()=>{now.spoken=true;now.advance()})
+  if(!newCourse()&&!variant)say(step,()=>{now.spoken=true;now.advance()})
  }
  writeLine()
 }
@@ -306,6 +310,8 @@ function draw(){
  stopBoard()
  app.querySelectorAll('audio,video').forEach(media=>media.pause())
  app.innerHTML=({home,grade,result,study})[view]()
+ app.classList.toggle('entry-paper',newCourse())
+ sheet.classList.toggle('entry-paper',newCourse())
  document.querySelector('.back').hidden=view==='home'
  if(view==='result'&&last().length)countPicked(app.querySelector('.similar'))
  if(view==='study'){
@@ -313,7 +319,7 @@ function draw(){
   const disable=(act,flag)=>app.querySelector('[data-act="'+act+'"]').disabled=flag
   disable('prev',number===ids[0]);disable('next',number===ids.at(-1))
   disable('prevStep',!step);disable('nextStep',step===v.steps.length)
-  if(step)annotate(v)
+  if(step&&!newCourse())annotate(v)
   if(matchMedia('(max-width:780px)').matches)app.querySelector('.numbers').open=false
   inkTools.mount(app.querySelector('.problem-text'),record()+':'+number+':'+variant,'svg,img')
  }
@@ -426,12 +432,12 @@ function stamp(page){
 }
 function printKey(items,label){
  sheet.innerHTML=''
- for(let j=0;j<items.length;j+=40){
+ for(let j=0;j<items.length;j+=newCourse()?20:40){
   const page=document.createElement('section')
   page.className='page'
-  const group=items.slice(j,j+40)
+  const group=items.slice(j,j+(newCourse()?20:40))
   const rows=group.map(({v,label},i)=>'<div><b>'+String(j+i+1).padStart(2,'0')+(label.startsWith('원문')?' · '+label:'번')+'</b><span>'+frac(v.a)+'</span></div>')
-  page.innerHTML='<header><b>황소 4-2 · '+title()+'</b><span>'+label+' · 정답표 '+(j/40+1)+'</span></header><div class="key" style="--rows:'+Math.ceil(group.length/2)+'">'+rows.join('')+'</div>'
+  page.innerHTML='<header><b>황소 · '+title()+'</b><span>'+label+' · 정답표 '+(j/(newCourse()?20:40)+1)+'</span></header><div class="key" style="--rows:'+Math.ceil(group.length/2)+'">'+rows.join('')+'</div>'
   stamp(page)
   sheet.append(page)
  }
@@ -444,7 +450,7 @@ function printDiagnosis(){
 function examCover(){
  const cover=document.createElement('section')
  cover.className='page exam-cover'
- cover.innerHTML='<div class="cover-card"><strong>황소 4-2 편입 대비</strong>'+
+ cover.innerHTML='<div class="cover-card"><strong>황소 '+startGrade()+' 편입 대비</strong>'+
   '<h1>'+names[course]+' 모의고사</h1><div class="round-badge">'+rounds[round]+'</div>'+
   '<table aria-label="응시 정보"><tr><th>초등학교</th><td></td><th>학년</th><td></td></tr>'+
   '<tr><th>이름</th><td></td><th>점수</th><td>/ 100</td></tr></table>'+
@@ -459,20 +465,22 @@ function examCover(){
 }
 function printQuestions(items,label,exam){
  if(exam)examCover()
- for(let start=0;start<items.length;start+=4){
+ for(let start=0;start<items.length;){
   const page=document.createElement('section')
   page.className='page exercise-page'
-  const end=Math.min(start+4,items.length)
+  const long=newCourse()&&items.slice(start,start+4).some(x=>x.v.p.includes('source52-p55m2-cube-row')||x.v.p.includes('source52-p48e12-desktop')||x.v.p.includes('5-2s-u1-e2-mission-2'))
+  const end=Math.min(start+(long?2:4),items.length)
   const range=(start+1)+(end===start+1?'':'~'+end)+'번'
   const cells=items.slice(start,end).map(({v,label},index)=>{
    const no=String(start+index+1).padStart(2,'0')
    return '<article class="cell"><b>'+no+'</b><div class="content">'+
     (exam?'':'<small>'+label+'</small>')+frac(v.p)+'</div><div class="answer-line">답</div></article>'
   })
-  page.innerHTML='<header><b>황소 4-2 · '+title()+' · '+label+'</b><span>'+range+'</span></header>'+
-   '<div class="grid'+(cells.length===2?' pair':'')+'">'+cells.join('')+'</div><footer><span>지필드 영재교육</span><b>'+(start/4+1)+'</b></footer>'
+  page.innerHTML='<header><b>황소 · '+title()+' · '+label+'</b><span>'+range+'</span></header>'+
+   '<div class="grid'+(cells.length===2?' pair':'')+'">'+cells.join('')+'</div><footer><span>지필드 영재교육</span><b>'+(sheet.querySelectorAll('.exercise-page').length+1)+'</b></footer>'
   stamp(page)
   sheet.append(page)
+  start=end
  }
 }
 function printSolutions(items,label,exam){
@@ -483,7 +491,7 @@ function printSolutions(items,label,exam){
   const next=()=>{
    page=document.createElement('section')
    page.className='page solution-page'
-   page.innerHTML='<header><b>황소 4-2 · '+title()+'</b><span>'+label+' · 정답과 풀이</span></header>'+
+   page.innerHTML='<header><b>황소 · '+title()+'</b><span>'+label+' · 정답과 풀이</span></header>'+
     '<div class="solution-list"></div><footer>'+(sheet.children.length+1)+'</footer>'
    stamp(page)
    sheet.append(page)
@@ -529,7 +537,10 @@ function countPicked(panel){
  panel.querySelectorAll('[data-act="printMode"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===printMode)))
  panel.querySelectorAll('[data-act="pick"]').forEach(b=>b.setAttribute('aria-pressed',String(picked.has(Number(b.dataset.id)))))
  const quantity=panel.querySelector('select')
- if(quantity)quantity.disabled=printMode==='original'
+ if(quantity){
+  quantity.disabled=printMode==='original'
+  if(newCourse())quantity.closest('label').hidden=true
+ }
  panel.querySelectorAll('.tools button:not([data-act="close"])').forEach(b=>b.disabled=!total)
 }
 function practice(){
@@ -544,6 +555,10 @@ function practice(){
   '<div class="nums">'+all().map(i=>button('pick',i+1,'',i)).join('')+'</div>'+
   '<label>문제당 유사문제 <select><option value="1">1개</option><option value="2">2개</option><option value="3">최대 3개</option></select></label><p class="count" role="status"></p>'+
   '<div class="tools">'+button('practice','문제지 인쇄','primary')+button('practiceKey','정답만 인쇄')+button('practiceAnswers','정답·풀이 인쇄')+button('close','닫기')+'</div>'
+ if(newCourse()){
+  panel.querySelector('select').closest('label').hidden=true
+  amount=1
+ }
  panel.querySelector('select').value=amount
  panel.querySelector('select').onchange=e=>{amount=Number(e.target.value);countPicked(panel)}
  panel.onclose=()=>{
@@ -608,7 +623,11 @@ document.addEventListener('click',e=>{
  }
  if(act==='course'||act==='round'){
   prior=false
-  if(act==='course')course=id
+  if(act==='course'){
+   if(id>=2&&!exams[id])return loadCourse(id)
+   course=id
+   amount=newCourse()?1:3
+  }
   else if(round!==id){
    round=id
    const voice=app.querySelector('audio')
@@ -677,11 +696,44 @@ document.addEventListener('click',e=>{
  else if(view==='study'&&['study','all','wrong','review','number','variant','prev','next','simStudy'].includes(act))app.querySelector('article').scrollIntoView({block:'start'})
  else if(act!=='course')window.scrollTo(0,0)
 })
+let loading=false
+async function loadCourse(id){
+ if(loading||!allowed(id))return
+ loading=true
+ const previous=course
+ const first=!app.querySelector('#courses')
+ if(first)app.innerHTML='<p role="status">시험지를 불러오고 있습니다.</p>'
+ else notice('시험지를 불러오고 있습니다.')
+ try{
+  const key=await window.LO_GATE.courseKey(codes[id])
+  const response=await fetch('data/'+codes[id]+'.bin?v=20270102')
+  if(!response.ok)throw Error('asset')
+  const encrypted=new Uint8Array(await response.arrayBuffer())
+  const raw=Uint8Array.from(atob(key),x=>x.charCodeAt(0))
+  const secret=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:encrypted.slice(0,12)},secret,encrypted.slice(12))
+  const sets=JSON.parse(new TextDecoder().decode(data))
+  if(sets.length!==5||!sets.every(set=>set.length===40&&set.every(q=>q.variants.length===2)))throw Error('format')
+  exams[id]=sets
+  course=id
+  amount=1
+  prior=false
+  draw()
+  if(first)play()
+ }catch{
+  course=previous
+  if(first){
+   app.innerHTML='<p>시험지를 열 수 없습니다. 승인 상태를 확인하고 다시 시도해 주세요.</p><button type="button">다시 시도</button>'
+   app.querySelector('button').onclick=()=>loadCourse(id)
+  }else notice('시험지를 열 수 없습니다. 승인 상태를 확인하고 다시 시도해 주세요.')
+ }finally{loading=false}
+}
 window.LO_GATE.ready(()=>{
  student=window.LO_GATE.studentName()
  key='lo-t42-v1:'+student
  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
- if(!allowed(course))course=allowed(0)?0:1
+ if(!allowed(course))course=codes.findIndex((_,i)=>allowed(i))
+ if(newCourse())return loadCourse(course)
  draw()
  play()
 })

@@ -516,3 +516,81 @@ dialog.picker{width:min(94%,560px);max-height:90vh;overflow:auto}
 .solution-list strong{color:#265429;font-weight:600}
 .solution-page footer{text-align:center;font:500 10pt P,sans-serif;padding-top:3mm}
 #print .key span{font-family:ExamSerif,"AppleMyungjo",serif}
+
+/* 5-1, 5-2, 6-1 일품 선발 */
+.polygon-perimeter-e1 line{fill:none;stroke:#444;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.polygon-perimeter-e1 line.crease{stroke:#666;stroke-dasharray:5 4;stroke-width:1.1}
+.polygon-perimeter-e1 .shape-fill{fill:#ddd}
+.math-fraction{flex-direction:column;line-height:1.05;gap:0;margin:0 .15em;font-size:.94em;white-space:nowrap}
+.math-fraction>span:first-child{border-bottom:1px solid;padding:0 .2em .1em}
+.math-fraction>span:last-child{padding:.1em .2em 0}
+.source41-card-row,.number-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:1.8mm;margin:2mm 0}
+.source41-number-card,.number-card{display:inline-block;min-width:7mm;text-align:center;padding:1mm 1.6mm;border:1px solid #405146;border-radius:1mm;font:600 11pt/1.35 ExamSerif,sans-serif}
+.equation{text-align:center;margin:1mm 0}
+.source52-p48e12-mobile{display:none!important}
+.source52-p48e12-dimension{font:26px ExamSerif,sans-serif;text-anchor:middle}
+.source52-p48e12-view-label{font:600 22px ExamSerif,sans-serif;text-anchor:middle}
+.source52-p55m2-cube-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm;align-items:center}
+.source52-p55m2-cube text{fill:#191511;text-anchor:middle;dominant-baseline:middle;font:600 23px ExamSerif,serif}
+.source52-p55m2-faces polygon{fill:#fff;stroke:#191511;stroke-width:1.4}
+.source52-p55m2-faces path{fill:none;stroke:#191511;stroke-width:1.4}
+.source52-p55m2-cube{width:100%}
+.source52-p50e22-fold{stroke:#222;stroke-width:1.3;stroke-dasharray:5 4}
+.source52-p50e22-measure{stroke:#222;stroke-width:1.4}
+.source52-p50e22-label{fill:#191511;font:600 14px system-ui,sans-serif}
+.source52-p49m6-label{fill:#191511;font:600 14px system-ui,sans-serif}
+.source52-p49m6-outline,.source52-p50e22-outline{fill:#fff;stroke:#222;stroke-width:2}
+.source52-p49m6-cut,.source52-p50e22-cut{fill:#e8ece8;stroke:#222;stroke-width:1.6}
+.graph-figure{margin:1mm auto}
+.graph-figure svg{width:100%;height:auto}
+.chart-grid{stroke:#b4bdb8;stroke-width:1}.chart-axis{stroke:#444;fill:none}.chart-line{fill:none;stroke:#192b21;stroke-width:2}
+.chart-line-1{stroke:#617c6a;stroke-dasharray:4 2}.chart-point{fill:#243f2c}.chart-label,.chart-tick,.chart-unit,.chart-axis-name{font-size:12px;fill:#202820}
+.graph-figure text{font-family:ExamSerif,sans-serif}
+.graph-scale-note,.graph-title{font:9pt/1.35 ExamSerif,sans-serif;text-align:center}
+
+.entry-paper .problem-text p,.entry-paper .content p{margin:0 0 .35em}
+.entry-paper .exercise-page .content svg{max-height:44mm;margin:1mm auto}
+.entry-paper .exercise-page .content{font-size:10pt;line-height:1.48}
+.entry-paper .exercise-page .content table,.entry-paper .problem-text table{width:100%;border-collapse:collapse}
+.entry-paper .exercise-page .content td,.entry-paper .exercise-page .content th,.entry-paper .problem-text td,.entry-paper .problem-text th{border:1px solid #aaa;text-align:center;padding:2px}
+.entry-paper .solution-list .content svg{max-height:46mm}
+.entry-paper .solution-list .content p{margin:0}
+.entry-paper .problem-text svg{max-height:360px}
+.entry-paper .key span{overflow-wrap:anywhere;line-height:1.35;font-size:10pt}
+.entry-paper .math-fraction{vertical-align:middle}
+.entry-paper .math-fraction span{padding:0 2px}
+.entry-paper .ink-line svg{max-height:320px}
+.entry-paper .sim svg{display:block;max-width:100%;height:auto;max-height:310px}
+.entry-paper .sim,.entry-paper .problem-text{overflow-wrap:anywhere}
+
+@media print{
+ #print.entry-paper .key{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:auto;align-content:start}
+ #print.entry-paper .key>div{min-height:10.8mm;padding:1mm 0}
+ #print.entry-paper .key b{width:auto;min-width:14mm;max-width:44mm;white-space:normal}
+ #print.entry-paper .key span{font-size:10pt;line-height:1.25}
+ #print.entry-paper .key>div:has(b:not(:only-child)) span{max-width:100%}
+ #print.entry-paper .exercise-page .content{font-size:10pt;line-height:1.4}
+ #print.entry-paper .exercise-page .content svg{max-height:39mm;margin:1mm auto!important}
+ #print.entry-paper .exercise-page .content .graph-figure svg{max-height:35mm}
+ #print.entry-paper .exercise-page .content .source52-p55m2-cube-row svg{max-height:27mm}
+ #print.entry-paper .exercise-page .grid.pair .content svg{max-height:65mm}
+ #print.entry-paper .exercise-page .content .source6-original>div:has(>svg+svg){display:grid!important;grid-template-columns:1fr 1fr;gap:2mm}
+ #print.entry-paper .exercise-page .content p{margin:0}
+ #print.entry-paper .exercise-page .content .source52-p48e12-mobile{display:none!important}
+ #print.entry-paper .exercise-page .content .source52-p48e12-desktop{display:block!important}
+}
+.entry-paper .ink-wrap{width:100%}
+.entry-paper .ink-wrap>svg:not(.ink-layer){width:100%;height:auto}
+.entry-paper .problem-text table,.entry-paper .content table,.entry-paper .sim table{font:500 13px/1.3 P,sans-serif;max-width:100%;table-layout:fixed}
+.entry-paper .problem-text table :is(th,td),.entry-paper .content table :is(th,td),.entry-paper .sim table :is(th,td){font-size:clamp(10px,3vw,13px);white-space:normal!important;overflow-wrap:anywhere;padding:2px 0!important}
+.entry-paper .problem-text .source52-p55m2-cube-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media print{
+ #print.entry-paper .content table{font-size:9pt}
+ #print.entry-paper .content table :is(th,td){font-size:9pt}
+ #print.entry-paper .content .problem-table td,#print.entry-paper .content .problem-table th{font-size:8.5pt}
+}
+@media screen and (max-width:600px){
+ .entry-paper .source52-p48e12-mobile{display:block!important}
+ .entry-paper .ink-wrap:has(>.source52-p48e12-desktop),.entry-paper .source52-p48e12-desktop{display:none!important}
+ .entry-paper .source52-p48e12-mobile .ink-wrap{max-width:245px}
+}
